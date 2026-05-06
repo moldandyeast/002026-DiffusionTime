@@ -2,7 +2,7 @@
 import "@xyflow/react/dist/style.css"
 import {
   ReactFlow, Background, Controls, useNodesState, useEdgesState,
-  addEdge, type Connection as RFConnection,
+  type Connection as RFConnection,
 } from "@xyflow/react"
 import { useEffect, useMemo, useState, useCallback } from "react"
 import { nanoid } from "nanoid"
