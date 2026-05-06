@@ -27,7 +27,7 @@ export function Player({ blueprint, resolveAsset }: PlayerProps) {
             style={{ width: "100%", height: "100%", objectFit: "cover" }}
           />
         ) : (
-          <div style={{ color: "#fff", padding: 16 }}>scene "{scene.title}" not yet generated</div>
+          <div style={{ color: "#fff", padding: 16 }}>scene &quot;{scene.title}&quot; not yet generated</div>
         )}
         <button
           onClick={() => setCurrentId(blueprint.startSceneId)}
