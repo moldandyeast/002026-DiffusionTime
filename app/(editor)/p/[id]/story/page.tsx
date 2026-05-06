@@ -1,16 +1,23 @@
 "use client"
 import "@xyflow/react/dist/style.css"
-import { ReactFlow, Background, Controls, useNodesState } from "@xyflow/react"
+import {
+  ReactFlow, Background, Controls, useNodesState, useEdgesState,
+  addEdge, type Connection as RFConnection,
+} from "@xyflow/react"
 import { useEffect, useMemo, useState, useCallback } from "react"
 import { nanoid } from "nanoid"
-import type { Blueprint, Scene } from "@/lib/domain/types"
+import type { Blueprint, Connection, Scene } from "@/lib/domain/types"
 import { SceneNode } from "@/lib/canvas/SceneNode"
+import { ConnectionEdge } from "@/lib/canvas/ConnectionEdge"
+import { HotspotEditor } from "@/lib/canvas/HotspotEditor"
 
 const nodeTypes = { scene: SceneNode }
+const edgeTypes = { connection: ConnectionEdge }
 
 export default function StoryCanvas({ params }: { params: { id: string } }) {
   const [bp, setBp] = useState<Blueprint | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
+  const [pendingConnection, setPendingConnection] = useState<RFConnection | null>(null)
 
   useEffect(() => {
     fetch(`/api/projects/${params.id}/blueprint`).then((r) => r.json()).then(setBp)
@@ -31,32 +38,70 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
     }))
   }, [bp, resolveAsset])
 
+  const edges = useMemo(() => {
+    if (!bp) return []
+    return bp.connections.map((c) => ({
+      id: c.id,
+      source: c.fromSceneId,
+      target: c.toSceneId,
+      type: "connection",
+    }))
+  }, [bp])
+
   const [rfNodes, setRfNodes, onNodesChange] = useNodesState(nodes)
+  const [rfEdges, setRfEdges, onEdgesChange] = useEdgesState(edges)
   useEffect(() => setRfNodes(nodes), [nodes, setRfNodes])
+  useEffect(() => setRfEdges(edges), [edges, setRfEdges])
+
+  async function persistBlueprint(next: Blueprint) {
+    setBp(next)
+    await fetch(`/api/projects/${params.id}/blueprint`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(next),
+    })
+  }
+
+  const onConnect = useCallback((conn: RFConnection) => {
+    if (!bp || !conn.source || !conn.target) return
+    const fromScene = bp.scenes.find((s) => s.id === conn.source)
+    if (!fromScene?.stillPath) {
+      alert("Generate the source scene's still before adding a hotspot.")
+      return
+    }
+    setPendingConnection(conn)
+  }, [bp])
+
+  async function confirmHotspot(h: { x: number; y: number; w: number; h: number }) {
+    if (!bp || !pendingConnection?.source || !pendingConnection?.target) return
+    const newConn: Connection = {
+      id: nanoid(8),
+      fromSceneId: pendingConnection.source,
+      toSceneId: pendingConnection.target,
+      hotspot: h,
+      transitionPath: null,
+    }
+    await persistBlueprint({ ...bp, connections: [...bp.connections, newConn] })
+    setPendingConnection(null)
+  }
 
   async function addScene() {
     if (!bp) return
-    const newScene: Scene = {
+    const s: Scene = {
       id: nanoid(8),
       title: "Untitled",
-      position: { x: 100, y: 100 },
-      prompt: "A foggy harbor at dawn",
+      position: { x: 100 + bp.scenes.length * 60, y: 100 + bp.scenes.length * 40 },
+      prompt: "",
       modelChoice: "nano-banana",
       refIds: [],
       stillPath: null,
       loopPath: null,
       history: [],
     }
-    const updated: Blueprint = {
+    await persistBlueprint({
       ...bp,
-      scenes: [...bp.scenes, newScene],
-      startSceneId: bp.startSceneId || newScene.id,
-    }
-    setBp(updated)
-    await fetch(`/api/projects/${params.id}/blueprint`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updated),
+      scenes: [...bp.scenes, s],
+      startSceneId: bp.startSceneId || s.id,
     })
   }
 
@@ -74,57 +119,39 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
         model: scene.modelChoice,
       }),
     })
-    if (!res.ok) {
-      console.error(await res.json())
-      return
-    }
-    // Reload blueprint
+    if (!res.ok) { console.error(await res.json()); return }
     const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
     setBp(fresh)
   }
 
   if (!bp) return <div>Loading…</div>
 
+  const pendingFromScene = pendingConnection
+    ? bp.scenes.find((s) => s.id === pendingConnection.source)
+    : null
+
   return (
     <div style={{ position: "relative", height: "100%" }}>
-      <div
-        style={{
-          position: "absolute",
-          top: 8,
-          left: 8,
-          zIndex: 10,
-          display: "flex",
-          gap: 8,
-          background: "#fff",
-          padding: 8,
-          border: "1px solid #ddd",
-          borderRadius: 6,
-        }}
-      >
+      <div style={{ position: "absolute", top: 8, left: 8, zIndex: 10, display: "flex", gap: 8, background: "#fff", padding: 8, border: "1px solid #ddd", borderRadius: 6 }}>
         <button onClick={addScene}>+ Scene</button>
-        <button onClick={generateForSelected} disabled={!selected}>
-          Generate selected
-        </button>
+        <button onClick={generateForSelected} disabled={!selected}>Generate selected</button>
       </div>
       <ReactFlow
         nodes={rfNodes}
-        edges={[]}
+        edges={rfEdges}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        onConnect={onConnect}
         onSelectionChange={(p) => setSelected(p.nodes[0]?.id ?? null)}
         onNodeDragStop={async (_, node) => {
           if (!bp) return
-          const updated: Blueprint = {
+          await persistBlueprint({
             ...bp,
             scenes: bp.scenes.map((s) =>
               s.id !== node.id ? s : { ...s, position: { x: node.position.x, y: node.position.y } },
             ),
-          }
-          setBp(updated)
-          await fetch(`/api/projects/${params.id}/blueprint`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(updated),
           })
         }}
         fitView
@@ -132,6 +159,13 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
         <Background />
         <Controls />
       </ReactFlow>
+      {pendingFromScene?.stillPath && (
+        <HotspotEditor
+          imageUrl={resolveAsset(pendingFromScene.stillPath)}
+          onCancel={() => setPendingConnection(null)}
+          onConfirm={confirmHotspot}
+        />
+      )}
     </div>
   )
 }
