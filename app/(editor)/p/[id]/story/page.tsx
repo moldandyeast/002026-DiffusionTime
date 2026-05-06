@@ -10,6 +10,7 @@ import type { Blueprint, Connection, Scene } from "@/lib/domain/types"
 import { SceneNode } from "@/lib/canvas/SceneNode"
 import { ConnectionEdge } from "@/lib/canvas/ConnectionEdge"
 import { HotspotEditor } from "@/lib/canvas/HotspotEditor"
+import { Inspector } from "@/lib/inspector/Inspector"
 
 const nodeTypes = { scene: SceneNode }
 const edgeTypes = { connection: ConnectionEdge }
@@ -124,48 +125,81 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
     setBp(fresh)
   }
 
-  if (!bp) return <div>Loading…</div>
+  if (!bp) return <div>Loading&hellip;</div>
 
   const pendingFromScene = pendingConnection
     ? bp.scenes.find((s) => s.id === pendingConnection.source)
     : null
 
   return (
-    <div style={{ position: "relative", height: "100%" }}>
-      <div style={{ position: "absolute", top: 8, left: 8, zIndex: 10, display: "flex", gap: 8, background: "#fff", padding: 8, border: "1px solid #ddd", borderRadius: 6 }}>
-        <button onClick={addScene}>+ Scene</button>
-        <button onClick={generateForSelected} disabled={!selected}>Generate selected</button>
+    <div style={{ display: "flex", height: "100%" }}>
+      <div style={{ position: "relative", flex: 1 }}>
+        <div style={{ position: "absolute", top: 8, left: 8, zIndex: 10, display: "flex", gap: 8, background: "#fff", padding: 8, border: "1px solid #ddd", borderRadius: 6 }}>
+          <button onClick={addScene}>+ Scene</button>
+          <button onClick={generateForSelected} disabled={!selected}>Generate selected</button>
+        </div>
+        <ReactFlow
+          nodes={rfNodes}
+          edges={rfEdges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onConnect={onConnect}
+          onSelectionChange={(p) => setSelected(p.nodes[0]?.id ?? null)}
+          onNodeDragStop={async (_, node) => {
+            if (!bp) return
+            await persistBlueprint({
+              ...bp,
+              scenes: bp.scenes.map((s) =>
+                s.id !== node.id ? s : { ...s, position: { x: node.position.x, y: node.position.y } },
+              ),
+            })
+          }}
+          fitView
+        >
+          <Background />
+          <Controls />
+        </ReactFlow>
+        {pendingFromScene?.stillPath && (
+          <HotspotEditor
+            imageUrl={resolveAsset(pendingFromScene.stillPath)}
+            onCancel={() => setPendingConnection(null)}
+            onConfirm={confirmHotspot}
+          />
+        )}
       </div>
-      <ReactFlow
-        nodes={rfNodes}
-        edges={rfEdges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
-        onSelectionChange={(p) => setSelected(p.nodes[0]?.id ?? null)}
-        onNodeDragStop={async (_, node) => {
-          if (!bp) return
-          await persistBlueprint({
-            ...bp,
-            scenes: bp.scenes.map((s) =>
-              s.id !== node.id ? s : { ...s, position: { x: node.position.x, y: node.position.y } },
-            ),
-          })
-        }}
-        fitView
-      >
-        <Background />
-        <Controls />
-      </ReactFlow>
-      {pendingFromScene?.stillPath && (
-        <HotspotEditor
-          imageUrl={resolveAsset(pendingFromScene.stillPath)}
-          onCancel={() => setPendingConnection(null)}
-          onConfirm={confirmHotspot}
-        />
-      )}
+      {selected && bp && (() => {
+        const scene = bp.scenes.find((s) => s.id === selected)
+        if (!scene) return null
+        return (
+          <Inspector
+            scene={scene}
+            resolveAsset={resolveAsset}
+            busy={false}
+            onChange={async (next) => {
+              await persistBlueprint({
+                ...bp,
+                scenes: bp.scenes.map((s) => (s.id === scene.id ? next : s)),
+              })
+            }}
+            onGenerate={() => generateForSelected()}
+            onSetStart={() => persistBlueprint({ ...bp, startSceneId: scene.id })}
+            onDelete={async () => {
+              if (!confirm("Delete this scene?")) return
+              if (bp.startSceneId === scene.id) { alert("Reassign start before deleting."); return }
+              await persistBlueprint({
+                ...bp,
+                scenes: bp.scenes.filter((s) => s.id !== scene.id),
+                connections: bp.connections.filter((c) => c.fromSceneId !== scene.id && c.toSceneId !== scene.id),
+              })
+              setSelected(null)
+            }}
+            onLanguageEdit={() => alert("language edit lands in next task")}
+            onMaskEdit={() => alert("mask edit lands in next task")}
+          />
+        )
+      })()}
     </div>
   )
 }
