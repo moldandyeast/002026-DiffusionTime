@@ -1,38 +1,81 @@
 "use client"
-import { useState } from "react"
-import type { Blueprint } from "@/lib/domain/types"
+import { useReducer, useMemo } from "react"
+import type { Blueprint, Connection } from "@/lib/domain/types"
+import { createPlayerState, navigate, transitionEnded, restart, type PlayerState } from "./stateMachine"
 
 export type PlayerProps = {
   blueprint: Blueprint
   resolveAsset: (relativePath: string) => string
 }
 
-export function Player({ blueprint, resolveAsset }: PlayerProps) {
-  const [currentId, setCurrentId] = useState(blueprint.startSceneId)
-  const scene = blueprint.scenes.find((s) => s.id === currentId)
-  if (!scene) return <div>Scene not found</div>
+type Action =
+  | { kind: "navigate"; connectionId: string }
+  | { kind: "transition-end" }
+  | { kind: "restart" }
 
-  const aspect =
-    blueprint.ratio === "1:1" ? "1 / 1" :
-    blueprint.ratio === "4:3" ? "4 / 3" :
-    "16 / 9"
+export function Player({ blueprint, resolveAsset }: PlayerProps) {
+  const [state, dispatch] = useReducer(
+    (s: PlayerState, a: Action): PlayerState => {
+      if (a.kind === "navigate") return navigate(s, a.connectionId, blueprint)
+      if (a.kind === "transition-end") return transitionEnded(s, blueprint)
+      return restart(s, blueprint)
+    },
+    blueprint,
+    createPlayerState,
+  )
+
+  const scene = blueprint.scenes.find((s) => s.id === state.currentSceneId)
+  const outgoing = useMemo(
+    () => blueprint.connections.filter((c) => c.fromSceneId === state.currentSceneId),
+    [blueprint, state.currentSceneId],
+  )
+  if (!scene) return <div>Scene missing</div>
+
+  const aspect = blueprint.ratio === "1:1" ? "1 / 1" : blueprint.ratio === "4:3" ? "4 / 3" : "16 / 9"
+  const activeTransition: Connection | undefined =
+    state.phase === "transition"
+      ? blueprint.connections.find((c) => c.id === state.activeConnectionId)
+      : undefined
 
   return (
     <div style={{ display: "grid", placeItems: "center", height: "100%", background: "#000" }}>
-      <div style={{ position: "relative", aspectRatio: aspect, maxHeight: "95%", maxWidth: "95%", width: "auto" }}>
-        {scene.stillPath ? (
-          <img
-            src={resolveAsset(scene.stillPath)}
-            alt={scene.title}
+      <div style={{ position: "relative", aspectRatio: aspect, maxHeight: "95%", maxWidth: "95%" }}>
+        {state.phase === "scene" && scene.stillPath && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={resolveAsset(scene.stillPath)} alt={scene.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        )}
+        {state.phase === "transition" && activeTransition?.transitionPath && (
+          <video
+            src={resolveAsset(activeTransition.transitionPath)}
+            autoPlay
+            muted
+            playsInline
+            onEnded={() => dispatch({ kind: "transition-end" })}
             style={{ width: "100%", height: "100%", objectFit: "cover" }}
           />
-        ) : (
-          <div style={{ color: "#fff", padding: 16 }}>scene &quot;{scene.title}&quot; not yet generated</div>
         )}
-        <button
-          onClick={() => setCurrentId(blueprint.startSceneId)}
-          style={{ position: "absolute", top: 8, left: 8, padding: 4 }}
-        >
+        {state.phase === "scene" &&
+          outgoing.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => dispatch({ kind: "navigate", connectionId: c.id })}
+              aria-label={c.label ?? "navigate"}
+              style={{
+                position: "absolute",
+                left: `${c.hotspot.x * 100}%`,
+                top: `${c.hotspot.y * 100}%`,
+                width: `${c.hotspot.w * 100}%`,
+                height: `${c.hotspot.h * 100}%`,
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+                outline: "1px solid transparent",
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.outline = "1px solid rgba(255,255,255,0.5)")}
+              onMouseLeave={(e) => (e.currentTarget.style.outline = "1px solid transparent")}
+            />
+          ))}
+        <button onClick={() => dispatch({ kind: "restart" })} style={{ position: "absolute", top: 8, left: 8 }}>
           ↻ Restart
         </button>
       </div>
