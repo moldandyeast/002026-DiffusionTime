@@ -195,7 +195,15 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
               })
               setSelected(null)
             }}
-            onLanguageEdit={() => alert("language edit lands in next task")}
+            onLanguageEdit={async (instruction) => {
+              await fetch("/api/render/edit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ kind: "language", projectId: params.id, sceneId: scene.id, instruction }),
+              })
+              const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
+              setBp(fresh)
+            }}
             onMaskEdit={() => alert("mask edit lands in next task")}
           />
         )
