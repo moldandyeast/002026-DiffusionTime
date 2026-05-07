@@ -17,13 +17,16 @@ export function HotspotEditor({
   const [drag, setDrag] = useState<{ start: [number, number]; end: [number, number] } | null>(null)
   const [hotspot, setHotspot] = useState<Hotspot | null>(initial ?? null)
 
-  const onPointerDown = useCallback((e: React.PointerEvent) => {
+  const onPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const rect = ref.current!.getBoundingClientRect()
     const x = (e.clientX - rect.left) / rect.width
     const y = (e.clientY - rect.top) / rect.height
     setDrag({ start: [x, y], end: [x, y] })
     setHotspot(null)
-    ;(e.target as Element).setPointerCapture(e.pointerId)
+    // Capture on the handler element (the wrapping div), NOT on e.target which
+    // would be the inner <img>. Capturing on the img redirects move/up events
+    // to it and our handlers (on the parent) never see them.
+    e.currentTarget.setPointerCapture(e.pointerId)
   }, [])
 
   const onPointerMove = useCallback((e: React.PointerEvent) => {

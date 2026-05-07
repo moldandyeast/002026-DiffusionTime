@@ -5,5 +5,15 @@
     "x": 11.5,
     "y": 20.5
   },
-  "images": []
+  "images": [
+    {
+      "id": "kQOHENn3",
+      "position": {
+        "x": 94,
+        "y": 159.5
+      },
+      "source": "uploaded",
+      "path": "assets/moodboard/kQOHENn3.png"
+    }
+  ]
 }
