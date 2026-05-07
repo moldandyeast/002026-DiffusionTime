@@ -1,4 +1,5 @@
 "use client"
+import { useEffect, useState } from "react"
 import type { Scene } from "@/lib/domain/types"
 
 export function Inspector({
@@ -17,7 +18,7 @@ export function Inspector({
   scene: Scene
   resolveAsset: (path: string) => string
   onChange: (next: Scene) => void
-  onGenerate: () => void
+  onGenerate: (promptOverride?: string) => void
   onAnimate: () => void
   onLanguageEdit: (instruction: string) => void
   onMaskEdit: () => void
@@ -26,16 +27,36 @@ export function Inspector({
   busy: boolean
   availableRefs: { id: string; path: string }[]
 }) {
+  // Local buffers so typing doesn't trigger blueprint writes (and re-renders)
+  // on every keystroke. Persist on blur or Cmd/Ctrl+Enter.
+  const [title, setTitle] = useState(scene.title)
+  const [prompt, setPrompt] = useState(scene.prompt)
+  useEffect(() => { setTitle(scene.title) }, [scene.id, scene.title])
+  useEffect(() => { setPrompt(scene.prompt) }, [scene.id, scene.prompt])
+
+  const commitTitle = () => {
+    if (title !== scene.title) onChange({ ...scene, title })
+  }
+  const commitPrompt = () => {
+    if (prompt !== scene.prompt) onChange({ ...scene, prompt })
+  }
+
   return (
     <aside style={{ width: 320, padding: 12, borderLeft: "1px solid #ddd", overflow: "auto", fontFamily: "Commit Mono, monospace", fontSize: 13 }}>
       <input
-        value={scene.title}
-        onChange={(e) => onChange({ ...scene, title: e.target.value })}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        onBlur={commitTitle}
+        onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur() }}
         style={{ width: "100%", padding: 6, fontWeight: 600 }}
       />
       <textarea
-        value={scene.prompt}
-        onChange={(e) => onChange({ ...scene, prompt: e.target.value })}
+        value={prompt}
+        onChange={(e) => setPrompt(e.target.value)}
+        onBlur={commitPrompt}
+        onKeyDown={(e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") (e.target as HTMLTextAreaElement).blur()
+        }}
         rows={5}
         style={{ width: "100%", padding: 6, marginTop: 8 }}
         placeholder="Scene prompt"
@@ -66,7 +87,17 @@ export function Inspector({
       />
 
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-        <button onClick={onGenerate} disabled={busy} style={{ flex: 1 }}>{busy ? "…" : "Generate"}</button>
+        <button
+          onClick={() => {
+            commitTitle()
+            commitPrompt()
+            onGenerate(prompt)
+          }}
+          disabled={busy}
+          style={{ flex: 1 }}
+        >
+          {busy ? "…" : "Generate"}
+        </button>
         <button onClick={onSetStart} style={{ flex: 1 }}>Set start</button>
       </div>
 

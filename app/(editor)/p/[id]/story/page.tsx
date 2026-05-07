@@ -2,7 +2,7 @@
 import "@xyflow/react/dist/style.css"
 import {
   ReactFlow, Background, Controls, useNodesState, useEdgesState,
-  type Connection as RFConnection,
+  type Connection as RFConnection, type Node, type Edge,
 } from "@xyflow/react"
 import { useEffect, useMemo, useState, useCallback } from "react"
 import { nanoid } from "nanoid"
@@ -37,7 +37,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
     [params.id],
   )
 
-  const nodes = useMemo(() => {
+  const nodes = useMemo<Node[]>(() => {
     if (!bp) return []
     return bp.scenes.map((s) => ({
       id: s.id,
@@ -47,7 +47,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
     }))
   }, [bp, resolveAsset])
 
-  const edges = useMemo(() => {
+  const edges = useMemo<Edge[]>(() => {
     if (!bp) return []
     return bp.connections.map((c) => ({
       id: c.id,
@@ -59,8 +59,24 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
 
   const [rfNodes, setRfNodes, onNodesChange] = useNodesState(nodes)
   const [rfEdges, setRfEdges, onEdgesChange] = useEdgesState(edges)
-  useEffect(() => setRfNodes(nodes), [nodes, setRfNodes])
-  useEffect(() => setRfEdges(edges), [edges, setRfEdges])
+  useEffect(() => {
+    setRfNodes((prev) => {
+      const prevById = new Map(prev.map((n) => [n.id, n]))
+      return nodes.map((n) => {
+        const p = prevById.get(n.id)
+        return p ? { ...n, selected: p.selected, dragging: p.dragging } : n
+      })
+    })
+  }, [nodes, setRfNodes])
+  useEffect(() => {
+    setRfEdges((prev) => {
+      const prevById = new Map(prev.map((e) => [e.id, e]))
+      return edges.map((e) => {
+        const p = prevById.get(e.id)
+        return p ? { ...e, selected: p.selected } : e
+      })
+    })
+  }, [edges, setRfEdges])
 
   async function persistBlueprint(next: Blueprint) {
     setBp(next)
@@ -114,17 +130,18 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
     })
   }
 
-  async function generateForSelected() {
+  async function generateForSelected(promptOverride?: string) {
     if (!bp || !selected) return
     const scene = bp.scenes.find((s) => s.id === selected)
     if (!scene) return
+    const promptToUse = promptOverride ?? scene.prompt
     const res = await fetch("/api/render/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         projectId: params.id,
         sceneId: selected,
-        prompt: scene.prompt,
+        prompt: promptToUse,
         model: scene.modelChoice,
       }),
     })
@@ -144,7 +161,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
       <div style={{ position: "relative", flex: 1 }}>
         <div style={{ position: "absolute", top: 8, left: 8, zIndex: 10, display: "flex", gap: 8, background: "#fff", padding: 8, border: "1px solid #ddd", borderRadius: 6 }}>
           <button onClick={addScene}>+ Scene</button>
-          <button onClick={generateForSelected} disabled={!selected}>Generate selected</button>
+          <button onClick={() => generateForSelected()} disabled={!selected}>Generate selected</button>
         </div>
         <ReactFlow
           nodes={rfNodes}
@@ -195,7 +212,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
                 scenes: bp.scenes.map((s) => (s.id === scene.id ? next : s)),
               })
             }}
-            onGenerate={() => generateForSelected()}
+            onGenerate={(promptOverride) => generateForSelected(promptOverride)}
             onAnimate={async () => {
               await fetch("/api/render/loop", {
                 method: "POST",

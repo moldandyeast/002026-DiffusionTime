@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "test-2tGdmS",
+  "title": "test",
+  "ratio": "16:9",
+  "startSceneId": "CwQ9ncpi",
+  "scenes": [
+    {
+      "id": "0CNYnWWh",
+      "title": "Start",
+      "position": {
+        "x": -251.78826876575727,
+        "y": 58.20636682615242
+      },
+      "prompt": "a sunset in the carribic",
+      "modelChoice": "nano-banana",
+      "refIds": [],
+      "stillPath": "assets/scenes/0CNYnWWh/rev/y-a3Qme-.png",
+      "loopPath": null,
+      "history": [
+        {
+          "id": "y-a3Qme-",
+          "kind": "generate",
+          "prompt": "a sunset in the carribic",
+          "resultPath": "assets/scenes/0CNYnWWh/rev/y-a3Qme-.png",
+          "createdAt": "2026-05-07T07:37:56.797Z"
+        }
+      ]
+    },
+    {
+      "id": "CwQ9ncpi",
+      "title": "End",
+      "position": {
+        "x": 19.380899521542716,
+        "y": -45.35014889125136
+      },
+      "prompt": "",
+      "modelChoice": "nano-banana",
+      "refIds": [],
+      "stillPath": null,
+      "loopPath": null,
+      "history": []
+    },
+    {
+      "id": "hfuDSnn4",
+      "title": "Untitled",
+      "position": {
+        "x": 113.76179904308555,
+        "y": 160.0089406801505
+      },
+      "prompt": "",
+      "modelChoice": "nano-banana",
+      "refIds": [],
+      "stillPath": null,
+      "loopPath": null,
+      "history": []
+    }
+  ],
+  "connections": []
+}

@@ -1,6 +1,6 @@
 "use client"
 import "@xyflow/react/dist/style.css"
-import { ReactFlow, Background, Controls, useNodesState } from "@xyflow/react"
+import { ReactFlow, Background, Controls, useNodesState, type Node } from "@xyflow/react"
 import { useEffect, useMemo, useState, useCallback, useRef } from "react"
 import { nanoid } from "nanoid"
 import type { Moodboard, MoodboardImage } from "@/lib/domain/types"
@@ -31,7 +31,7 @@ export default function MoodboardPage({ params }: { params: { id: string } }) {
     })
   }
 
-  const nodes = useMemo(() => {
+  const nodes = useMemo<Node[]>(() => {
     if (!mb) return []
     return [
       {
@@ -58,7 +58,15 @@ export default function MoodboardPage({ params }: { params: { id: string } }) {
   }, [mb, resolveAsset])
 
   const [rfNodes, setRfNodes, onNodesChange] = useNodesState(nodes)
-  useEffect(() => setRfNodes(nodes), [nodes, setRfNodes])
+  useEffect(() => {
+    setRfNodes((prev) => {
+      const prevById = new Map(prev.map((n) => [n.id, n]))
+      return nodes.map((n) => {
+        const p = prevById.get(n.id)
+        return p ? { ...n, selected: p.selected, dragging: p.dragging } : n
+      })
+    })
+  }, [nodes, setRfNodes])
 
   async function handleUpload(files: FileList | null) {
     if (!mb || !files || files.length === 0) return
