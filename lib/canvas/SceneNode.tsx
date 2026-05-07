@@ -1,5 +1,5 @@
 "use client"
-import type { Scene } from "@/lib/domain/types"
+import type { Hotspot, Scene } from "@/lib/domain/types"
 import { Handle, Position } from "@xyflow/react"
 
 export type SceneNodeData = {
@@ -7,10 +7,12 @@ export type SceneNodeData = {
   resolveAsset: (path: string) => string
   isStart: boolean
   busyLabel?: string
+  /** Outgoing connections' hotspots — overlaid on the preview, color-coded. */
+  outgoingHotspots: { id: string; hotspot: Hotspot; color: string; label?: string }[]
 }
 
 export function SceneNode({ data }: { data: SceneNodeData }) {
-  const { scene, resolveAsset, isStart, busyLabel } = data
+  const { scene, resolveAsset, isStart, busyLabel, outgoingHotspots } = data
   const src = scene.stillPath ? resolveAsset(scene.stillPath) : null
   return (
     <div
@@ -48,6 +50,27 @@ export function SceneNode({ data }: { data: SceneNodeData }) {
           : src
           ? <img src={src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           : <span style={{ fontSize: 11, color: "var(--text-faded)" }}>not generated</span>}
+
+        {/* Hotspot overlays — colored to match their connection's edge color. */}
+        {outgoingHotspots.map((h) => (
+          <div
+            key={h.id}
+            title={h.label ?? "hotspot"}
+            style={{
+              position: "absolute",
+              left: `${h.hotspot.x * 100}%`,
+              top: `${h.hotspot.y * 100}%`,
+              width: `${h.hotspot.w * 100}%`,
+              height: `${h.hotspot.h * 100}%`,
+              border: `1.5px solid ${h.color}`,
+              background: `${hslToRgba(h.color, 0.15)}`,
+              borderRadius: 2,
+              pointerEvents: "none",
+              boxShadow: `0 0 0 1px rgba(0,0,0,0.35) inset`,
+            }}
+          />
+        ))}
+
         {busyLabel && (
           <div style={{
             position: "absolute", inset: 0,
@@ -85,4 +108,9 @@ function Spinner() {
       animation: "ff-spin 0.9s linear infinite",
     }} />
   )
+}
+
+// "hsl(120, 60%, 55%)" + alpha → "hsla(120, 60%, 55%, 0.15)"
+function hslToRgba(hsl: string, alpha: number): string {
+  return hsl.replace(/^hsl\(/, "hsla(").replace(/\)$/, `, ${alpha})`)
 }

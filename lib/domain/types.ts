@@ -48,6 +48,10 @@ export type Connection = {
   // Optional motion description sent to the i2v model when generating
   // the transition video, e.g. "camera pushes forward, soft fade".
   motionPrompt: string
+  // Drag-offset for the edge label / preview chip relative to the curve's
+  // geometric midpoint, in flow-space pixels. Lets the author shift labels
+  // off cluttered intersections.
+  labelOffset: { x: number; y: number }
 }
 
 export type Blueprint = {

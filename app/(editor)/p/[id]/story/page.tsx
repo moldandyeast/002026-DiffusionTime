@@ -13,6 +13,7 @@ import { ConnectionEdge } from "@/lib/canvas/ConnectionEdge"
 import { HotspotEditor } from "@/lib/canvas/HotspotEditor"
 import { Inspector } from "@/lib/inspector/Inspector"
 import { MaskBrush } from "@/lib/canvas/MaskBrush"
+import { edgeColor } from "@/lib/canvas/edge-color"
 
 const nodeTypes = { scene: SceneNode }
 const edgeTypes = { connection: ConnectionEdge }
@@ -77,13 +78,45 @@ function StoryCanvasInner({ params }: { params: { id: string } }) {
 
   const nodes = useMemo<Node[]>(() => {
     if (!bp) return []
-    return bp.scenes.map((s) => ({
-      id: s.id,
-      type: "scene",
-      position: s.position,
-      data: { scene: s, resolveAsset, isStart: bp.startSceneId === s.id, busyLabel: busyById[s.id] },
-    }))
+    return bp.scenes.map((s) => {
+      const outgoing = bp.connections.filter((c) => c.fromSceneId === s.id)
+      return {
+        id: s.id,
+        type: "scene",
+        position: s.position,
+        data: {
+          scene: s,
+          resolveAsset,
+          isStart: bp.startSceneId === s.id,
+          busyLabel: busyById[s.id],
+          outgoingHotspots: outgoing.map((c) => ({
+            id: c.id,
+            hotspot: c.hotspot,
+            color: edgeColor(c.fromSceneId),
+            label: c.label,
+          })),
+        },
+      }
+    })
   }, [bp, resolveAsset, busyById])
+
+  const persistConnectionPatch = useCallback(async (connectionId: string, patch: Partial<Connection>) => {
+    setBp((prev) => {
+      if (!prev) return prev
+      const next = {
+        ...prev,
+        connections: prev.connections.map((c) => (c.id === connectionId ? { ...c, ...patch } : c)),
+      }
+      // Fire-and-forget persist — debounced is overkill here; users rarely
+      // change a single edge twice in 100ms.
+      void fetch(`/api/projects/${params.id}/blueprint`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(next),
+      })
+      return next
+    })
+  }, [params.id])
 
   const edges = useMemo<Edge[]>(() => {
     if (!bp) return []
@@ -92,9 +125,18 @@ function StoryCanvasInner({ params }: { params: { id: string } }) {
       source: c.fromSceneId,
       target: c.toSceneId,
       type: "connection",
-      data: { transitionPath: c.transitionPath, resolveAsset, busyLabel: busyById[c.id] },
+      data: {
+        transitionPath: c.transitionPath,
+        resolveAsset,
+        busyLabel: busyById[c.id],
+        color: edgeColor(c.fromSceneId),
+        selectedColor: edgeColor(c.fromSceneId, { selected: true }),
+        labelOffset: c.labelOffset ?? { x: 0, y: 0 },
+        onLabelMove: (offset: { x: number; y: number }) =>
+          persistConnectionPatch(c.id, { labelOffset: offset }),
+      },
     }))
-  }, [bp, resolveAsset, busyById])
+  }, [bp, resolveAsset, busyById, persistConnectionPatch])
 
   const [rfNodes, setRfNodes, onNodesChange] = useNodesState(nodes)
   const [rfEdges, setRfEdges, onEdgesChange] = useEdgesState(edges)
@@ -172,6 +214,7 @@ function StoryCanvasInner({ params }: { params: { id: string } }) {
       hotspot: h,
       transitionPath: null,
       motionPrompt: "",
+      labelOffset: { x: 0, y: 0 },
     }
     // Auto-attach the source scene as a visual ref on the target — connecting
     // A → B usually means B should visually echo A. Deduped; the user can
@@ -351,6 +394,7 @@ function StoryCanvasInner({ params }: { params: { id: string } }) {
                 hotspot: { x: 0.35, y: 0.35, w: 0.3, h: 0.3 },
                 transitionPath: null,
                 motionPrompt: "",
+                labelOffset: { x: 0, y: 0 },
               }
               const next = {
                 ...bp,

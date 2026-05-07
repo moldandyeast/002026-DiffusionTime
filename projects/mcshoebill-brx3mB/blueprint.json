@@ -3,14 +3,14 @@
   "id": "mcshoebill-brx3mB",
   "title": "mcshoebill",
   "ratio": "16:9",
-  "startSceneId": "YY-ZJ0Ua",
+  "startSceneId": "Q51E8cUO",
   "scenes": [
     {
       "id": "Q51E8cUO",
       "title": "Untitled",
       "position": {
-        "x": 27.511481562774634,
-        "y": 22.531210593759383
+        "x": 201.789074487909,
+        "y": 44.18700616433821
       },
       "prompt": "generate this as a character in a void. ",
       "modelChoice": "flux-2-pro-edit",
@@ -45,15 +45,17 @@
       "id": "YY-ZJ0Ua",
       "title": "Untitled",
       "position": {
-        "x": -341.75152200728735,
-        "y": -339.1134320083209
+        "x": -446.8229537961997,
+        "y": -335.64969873378067
       },
       "prompt": "generate our cypherphunk shoebill in alpha male pose in void. ",
       "modelChoice": "flux-2-pro-edit",
       "refIds": [
         "eMxwduDN"
       ],
-      "sceneRefIds": [],
+      "sceneRefIds": [
+        "ZglA6w3L"
+      ],
       "stillPath": "assets/scenes/YY-ZJ0Ua/rev/x-MYEaLt.png",
       "loopPath": "assets/scenes/YY-ZJ0Ua/loop.mp4",
       "loopModel": "seedance-pro",
@@ -149,8 +151,8 @@
       "id": "HN5_1hLu",
       "title": "Untitled",
       "position": {
-        "x": 359.43725445770673,
-        "y": -325.2123720044228
+        "x": 148.70799979439204,
+        "y": -388.82875077070645
       },
       "prompt": "both character are captured perfecty as they are and they stand opposite of each  other in a fighting area, inspired by games like mortal combat and tekken",
       "modelChoice": "flux-2-pro-edit",
@@ -184,8 +186,8 @@
       "id": "ZglA6w3L",
       "title": "the wizard now stand",
       "position": {
-        "x": -604.739728529039,
-        "y": -100.03929865008217
+        "x": -557.0274444543261,
+        "y": 15.265387863806968
       },
       "prompt": "the wizard now stand in front of a dark magical (dark elves) city ready to enter his rpg adventure. (also add game UI hud)",
       "modelChoice": "flux-2-pro-edit",
@@ -220,7 +222,11 @@
       },
       "transitionPath": "assets/transitions/m1wV7wtP.mp4",
       "transitionModel": "seedance-pro",
-      "motionPrompt": "make the character turn around"
+      "motionPrompt": "make the character turn around",
+      "labelOffset": {
+        "x": 0,
+        "y": 0
+      }
     },
     {
       "id": "AwskKhJL",
@@ -234,7 +240,11 @@
       },
       "transitionPath": "assets/transitions/AwskKhJL.mp4",
       "transitionModel": "seedance-pro",
-      "motionPrompt": "some iron man robot stuff going on then he pulls the gun "
+      "motionPrompt": "some iron man robot stuff going on then he pulls the gun ",
+      "labelOffset": {
+        "x": -55.35337620751327,
+        "y": 103.36034390779514
+      }
     },
     {
       "id": "6t9oGDFK",
@@ -248,7 +258,11 @@
       },
       "transitionPath": "assets/transitions/6t9oGDFK.mp4",
       "transitionModel": "seedance-pro",
-      "motionPrompt": "we zoom in the head and blink and then view it through their eyes. "
+      "motionPrompt": "we zoom in the head and blink and then view it through their eyes. ",
+      "labelOffset": {
+        "x": 0,
+        "y": 0
+      }
     },
     {
       "id": "ap5qGI9q",
@@ -261,35 +275,47 @@
         "h": 0.9046101649813731
       },
       "transitionPath": null,
-      "motionPrompt": ""
+      "motionPrompt": "",
+      "labelOffset": {
+        "x": -18.983712566332105,
+        "y": 76.34664446416429
+      }
     },
     {
       "id": "MknRb7sr",
       "fromSceneId": "Q51E8cUO",
       "toSceneId": "HN5_1hLu",
       "hotspot": {
-        "x": 0.30170073974956474,
-        "y": 0.13352182011708355,
-        "w": 0.35410663645832546,
-        "h": 0.7319119212346993
+        "x": 0.6031348818824405,
+        "y": 0.142120361328125,
+        "w": 0.2981305803571429,
+        "h": 0.7233133800236579
       },
       "transitionPath": "assets/transitions/MknRb7sr.mp4",
       "transitionModel": "pixverse-4.5",
-      "motionPrompt": "the wizard sits on the stick its a broom now and he flies into the arena."
+      "motionPrompt": "the wizard sits on the stick its a broom now and he flies into the arena.",
+      "labelOffset": {
+        "x": -149.24245354208418,
+        "y": 6.617532775291906
+      }
     },
     {
       "id": "svpS30VG",
       "fromSceneId": "Q51E8cUO",
       "toSceneId": "ZglA6w3L",
       "hotspot": {
-        "x": 0.35,
-        "y": 0.35,
-        "w": 0.3,
-        "h": 0.3
+        "x": 0.06532796223958333,
+        "y": 0.13746134440104166,
+        "w": 0.36475190662202384,
+        "h": 0.8194936116536459
       },
       "transitionPath": "assets/transitions/svpS30VG.mp4",
       "transitionModel": "seedance-pro",
-      "motionPrompt": "multiverse transition into game mode"
+      "motionPrompt": "multiverse transition into game mode",
+      "labelOffset": {
+        "x": -2.223688673713525,
+        "y": 125.22661586597816
+      }
     },
     {
       "id": "bssfaW0S",
@@ -303,7 +329,11 @@
       },
       "transitionPath": "assets/transitions/bssfaW0S.mp4",
       "transitionModel": "seedance-pro",
-      "motionPrompt": "there is a massive punch and it reveals to be a game arena."
+      "motionPrompt": "there is a massive punch and it reveals to be a game arena.",
+      "labelOffset": {
+        "x": 0,
+        "y": 0
+      }
     },
     {
       "id": "MQ_YenzM",
@@ -317,7 +347,11 @@
       },
       "transitionPath": null,
       "transitionModel": "kling-1.6-pro",
-      "motionPrompt": "there is a glitch animation and the character transform into the other. "
+      "motionPrompt": "there is a glitch animation and the character transform into the other. ",
+      "labelOffset": {
+        "x": -50.30066138779755,
+        "y": 35.31135255017307
+      }
     },
     {
       "id": "lh-2d77W",
@@ -331,7 +365,29 @@
       },
       "transitionPath": "assets/transitions/lh-2d77W.mp4",
       "transitionModel": "kling-1.6-pro",
-      "motionPrompt": "the wizard does an ultra brutal fatality that demolishes not just the other one but the arena itself"
+      "motionPrompt": "the wizard does an ultra brutal fatality that demolishes not just the other one but the arena itself",
+      "labelOffset": {
+        "x": 286.99173099466026,
+        "y": -32.7952899952861
+      }
+    },
+    {
+      "id": "YovRVSh1",
+      "fromSceneId": "ZglA6w3L",
+      "toSceneId": "YY-ZJ0Ua",
+      "hotspot": {
+        "x": 0.3835186830359532,
+        "y": 0.345000287560148,
+        "w": 0.22028696201312253,
+        "h": 0.4734150643176198
+      },
+      "transitionPath": null,
+      "transitionModel": "kling-1.6-pro",
+      "motionPrompt": "the wizard shoots a ball of light from his staff and we follow the shot (anime speedline) and we arrive on the bird character",
+      "labelOffset": {
+        "x": -126.82849529944957,
+        "y": 33.61064250898105
+      }
     }
   ]
 }
