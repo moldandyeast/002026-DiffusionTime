@@ -14,6 +14,10 @@ type Action =
   | { kind: "restart" }
 
 export function Player({ blueprint, resolveAsset }: PlayerProps) {
+  const showHotspots =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("debug") === "hotspots"
+
   const [state, dispatch] = useReducer(
     (s: PlayerState, a: Action): PlayerState => {
       if (a.kind === "navigate") return navigate(s, a.connectionId, blueprint)
@@ -40,7 +44,18 @@ export function Player({ blueprint, resolveAsset }: PlayerProps) {
   return (
     <div style={{ display: "grid", placeItems: "center", height: "100%", background: "#000" }}>
       <div style={{ position: "relative", aspectRatio: aspect, maxHeight: "95%", maxWidth: "95%" }}>
-        {state.phase === "scene" && scene.stillPath && (
+        {state.phase === "scene" && scene.loopPath && (
+          // eslint-disable-next-line jsx-a11y/media-has-caption
+          <video
+            src={resolveAsset(scene.loopPath)}
+            autoPlay
+            muted
+            loop
+            playsInline
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        )}
+        {state.phase === "scene" && !scene.loopPath && scene.stillPath && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={resolveAsset(scene.stillPath)} alt={scene.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         )}
@@ -66,13 +81,17 @@ export function Player({ blueprint, resolveAsset }: PlayerProps) {
                 top: `${c.hotspot.y * 100}%`,
                 width: `${c.hotspot.w * 100}%`,
                 height: `${c.hotspot.h * 100}%`,
-                background: "transparent",
+                background: showHotspots ? "rgba(255,0,0,0.1)" : "transparent",
                 border: "none",
                 cursor: "pointer",
-                outline: "1px solid transparent",
+                outline: showHotspots ? "1px solid red" : "1px solid transparent",
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.outline = "1px solid rgba(255,255,255,0.5)")}
-              onMouseLeave={(e) => (e.currentTarget.style.outline = "1px solid transparent")}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.outline = showHotspots ? "2px solid red" : "1px solid rgba(255,255,255,0.5)"
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.outline = showHotspots ? "1px solid red" : "1px solid transparent"
+              }}
             />
           ))}
         <button onClick={() => dispatch({ kind: "restart" })} style={{ position: "absolute", top: 8, left: 8 }}>
