@@ -97,6 +97,21 @@ export default function MoodboardPage({ params }: { params: { id: string } }) {
           onChange={(e) => handleUpload(e.target.files)}
         />
         <button onClick={() => fileRef.current?.click()}>+ Upload image</button>
+        <button
+          onClick={async () => {
+            const prompt = window.prompt("Describe the reference to generate:")
+            if (!prompt?.trim()) return
+            await fetch("/api/render/moodboard-image", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ projectId: params.id, prompt, model: "nano-banana" }),
+            })
+            const fresh = await (await fetch(`/api/projects/${params.id}/moodboard`)).json()
+            setMb(fresh)
+          }}
+        >
+          Generate ref
+        </button>
       </div>
       <ReactFlow
         nodes={rfNodes}
