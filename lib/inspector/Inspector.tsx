@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { Scene } from "@/lib/domain/types"
 
 export function Inspector({
@@ -12,6 +12,8 @@ export function Inspector({
   onMaskEdit,
   onSetStart,
   onDelete,
+  onImportUpload,
+  onImportFromMoodboard,
   busy,
   availableRefs,
   availableScenes,
@@ -25,6 +27,8 @@ export function Inspector({
   onMaskEdit: () => void
   onSetStart: () => void
   onDelete: () => void
+  onImportUpload: (file: File) => void
+  onImportFromMoodboard: (imageId: string) => void
   busy: boolean
   availableRefs: { id: string; path: string }[]
   availableScenes: { id: string; title: string; stillPath: string | null }[]
@@ -38,6 +42,7 @@ export function Inspector({
 
   const commitTitle = () => { if (title !== scene.title) onChange({ ...scene, title }) }
   const commitPrompt = () => { if (prompt !== scene.prompt) onChange({ ...scene, prompt }) }
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   return (
     <aside style={{
@@ -145,6 +150,61 @@ export function Inspector({
         </button>
         <button className="ff-button" onClick={onSetStart} style={{ flex: 1 }}>set start</button>
       </div>
+
+      <Section label="use existing image">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          style={{ display: "none" }}
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) onImportUpload(f)
+            e.currentTarget.value = ""
+          }}
+        />
+        <button
+          className="ff-button"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={busy}
+          style={{ width: "100%" }}
+        >
+          upload from disk…
+        </button>
+        {availableRefs.length > 0 ? (
+          <div style={{ marginTop: 8 }}>
+            <div className="ff-faded" style={{ fontSize: 11, marginBottom: 4 }}>or pick from moodboard</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+              {availableRefs.map((r) => (
+                <button
+                  key={r.id}
+                  onClick={() => onImportFromMoodboard(r.id)}
+                  disabled={busy}
+                  title="use as scene still"
+                  style={{
+                    padding: 0,
+                    background: "transparent",
+                    border: "1px solid var(--line)",
+                    borderRadius: 2,
+                    cursor: busy ? "not-allowed" : "pointer",
+                    opacity: busy ? 0.5 : 1,
+                  }}
+                  onMouseEnter={(e) => { if (!busy) e.currentTarget.style.borderColor = "var(--text-muted)" }}
+                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--line)" }}
+                >
+                  <img
+                    src={resolveAsset(r.path)}
+                    alt=""
+                    style={{ width: 48, height: 48, objectFit: "cover", display: "block" }}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="ff-faded" style={{ fontSize: 11, marginTop: 6 }}>no moodboard images yet</div>
+        )}
+      </Section>
 
       <hr className="ff-divider" />
 

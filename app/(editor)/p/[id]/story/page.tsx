@@ -363,6 +363,69 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
               }
             }}
             onMaskEdit={() => setMaskingScene(scene)}
+            onImportUpload={async (file) => {
+              const sceneId = scene.id
+              setBusy(sceneId, "importing · upload")
+              try {
+                const dataUrl = await new Promise<string>((resolve, reject) => {
+                  const r = new FileReader()
+                  r.onload = () => resolve(String(r.result))
+                  r.onerror = () => reject(r.error)
+                  r.readAsDataURL(file)
+                })
+                const res = await fetch("/api/render/import-still", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    source: "upload",
+                    projectId: params.id,
+                    sceneId,
+                    dataUrl,
+                    filename: file.name,
+                  }),
+                })
+                if (!res.ok) {
+                  const body = await res.json().catch(() => ({}))
+                  setBusy(sceneId, `error: ${body.error?.toString().slice(0, 60) ?? "unknown"}`)
+                  setTimeout(() => clearBusy(sceneId), 4000)
+                  return
+                }
+                const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
+                setBp(fresh)
+                clearBusy(sceneId)
+              } catch {
+                setBusy(sceneId, "error: read failed")
+                setTimeout(() => clearBusy(sceneId), 4000)
+              }
+            }}
+            onImportFromMoodboard={async (imageId) => {
+              const sceneId = scene.id
+              setBusy(sceneId, "importing · moodboard")
+              try {
+                const res = await fetch("/api/render/import-still", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    source: "moodboard",
+                    projectId: params.id,
+                    sceneId,
+                    imageId,
+                  }),
+                })
+                if (!res.ok) {
+                  const body = await res.json().catch(() => ({}))
+                  setBusy(sceneId, `error: ${body.error?.toString().slice(0, 60) ?? "unknown"}`)
+                  setTimeout(() => clearBusy(sceneId), 4000)
+                  return
+                }
+                const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
+                setBp(fresh)
+                clearBusy(sceneId)
+              } catch {
+                setBusy(sceneId, "error: network")
+                setTimeout(() => clearBusy(sceneId), 4000)
+              }
+            }}
           />
         )
       })()}

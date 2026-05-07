@@ -8,7 +8,7 @@ export type Position = { x: number; y: number }
 
 export type Hotspot = { x: number; y: number; w: number; h: number }
 
-export type SceneRevisionKind = "generate" | "edit-language" | "edit-mask"
+export type SceneRevisionKind = "generate" | "edit-language" | "edit-mask" | "import"
 
 export type SceneRevision = {
   id: string

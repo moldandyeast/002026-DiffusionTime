@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "worldBible": "",
+  "worldBiblePosition": {
+    "x": 0,
+    "y": 0
+  },
+  "images": [
+    {
+      "id": "o3Ks3Ucd",
+      "position": {
+        "x": -17.455554482508745,
+        "y": 125.05248323531205
+      },
+      "source": "uploaded",
+      "path": "assets/moodboard/o3Ks3Ucd.png"
+    },
+    {
+      "id": "ITeeFjJ4",
+      "position": {
+        "x": -175.8712217061803,
+        "y": -194.70117602376922
+      },
+      "source": "uploaded",
+      "path": "assets/moodboard/ITeeFjJ4.png"
+    },
+    {
+      "id": "_v4PecPv",
+      "position": {
+        "x": 142.71239187048985,
+        "y": -174.7431626120189
+      },
+      "source": "uploaded",
+      "path": "assets/moodboard/_v4PecPv.png"
+    }
+  ]
+}

@@ -9,8 +9,8 @@
       "id": "DNJVqKPu",
       "title": "Untitled",
       "position": {
-        "x": -269.60467576336254,
-        "y": -26.130224832828407
+        "x": -274.94472504201246,
+        "y": -41.26036445566996
       },
       "prompt": "the small character is not yet in the frame",
       "modelChoice": "flux-2-pro-edit",
@@ -44,7 +44,8 @@
         "GzSeVvnb"
       ],
       "sceneRefIds": [
-        "DNJVqKPu"
+        "DNJVqKPu",
+        "dS8BHVjE"
       ],
       "stillPath": "assets/scenes/-xbpp83q/rev/b5-zuOex.png",
       "loopPath": null,
@@ -70,8 +71,8 @@
       "id": "dS8BHVjE",
       "title": "Untitled",
       "position": {
-        "x": -2.908807084267224,
-        "y": 153.3867137947715
+        "x": 111.25735680092878,
+        "y": 209.56371507161398
       },
       "prompt": "the boy now holds the balls",
       "modelChoice": "flux-2-pro-edit",
@@ -107,6 +108,34 @@
       "transitionPath": "assets/transitions/joQo1dUb.mp4",
       "transitionModel": "seedance-pro",
       "motionPrompt": "both characters appear. the one the stairs is moving more like a fluid (enters from the left), the boy walks in from the right corner. "
+    },
+    {
+      "id": "xvwe_OKI",
+      "fromSceneId": "-xbpp83q",
+      "toSceneId": "dS8BHVjE",
+      "hotspot": {
+        "x": 0.42635347952695074,
+        "y": 0.22227913783927622,
+        "w": 0.14329277351874964,
+        "h": 0.3436868014901543
+      },
+      "transitionPath": "assets/transitions/xvwe_OKI.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "the creature throws the balls to the boy"
+    },
+    {
+      "id": "69iJ-nPX",
+      "fromSceneId": "dS8BHVjE",
+      "toSceneId": "-xbpp83q",
+      "hotspot": {
+        "x": 0.5131745112022345,
+        "y": 0.6227315061202767,
+        "w": 0.09726184108872649,
+        "h": 0.17760777009047368
+      },
+      "transitionPath": "assets/transitions/69iJ-nPX.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "boy throws ball up again"
     }
   ]
 }

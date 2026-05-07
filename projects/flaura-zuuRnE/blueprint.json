@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "flaura-zuuRnE",
+  "title": "flaura",
+  "ratio": "4:3",
+  "startSceneId": "tscCXoZi",
+  "scenes": [
+    {
+      "id": "tscCXoZi",
+      "title": "Untitled",
+      "position": {
+        "x": -464.25239520967955,
+        "y": 91.62069713746143
+      },
+      "prompt": "",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [
+        "ITeeFjJ4"
+      ],
+      "sceneRefIds": [],
+      "stillPath": "assets/scenes/tscCXoZi/rev/IMbAeafc.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "IMbAeafc",
+          "kind": "import",
+          "prompt": "import from moodboard",
+          "resultPath": "assets/scenes/tscCXoZi/rev/IMbAeafc.png",
+          "createdAt": "2026-05-07T11:00:49.060Z"
+        }
+      ]
+    },
+    {
+      "id": "Mv_L2Gpg",
+      "title": "Untitled",
+      "position": {
+        "x": 25.135649453686455,
+        "y": 35.25098986694093
+      },
+      "prompt": "a zoomed in view on the green hill in the lower left area. there are abstract figures on it ",
+      "modelChoice": "nano-banana",
+      "refIds": [
+        "o3Ks3Ucd"
+      ],
+      "sceneRefIds": [
+        "tscCXoZi"
+      ],
+      "stillPath": "assets/scenes/Mv_L2Gpg/rev/iCVzALaX.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "iCVzALaX",
+          "kind": "generate",
+          "prompt": "a zoomed in view on the green hill in the lower left area. there are abstract figures on it ",
+          "resultPath": "assets/scenes/Mv_L2Gpg/rev/iCVzALaX.png",
+          "createdAt": "2026-05-07T11:01:51.003Z"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "IUa9sGWe",
+      "fromSceneId": "tscCXoZi",
+      "toSceneId": "Mv_L2Gpg",
+      "hotspot": {
+        "x": 0.051112375637872166,
+        "y": 0.39483642578125,
+        "w": 0.19997335407063702,
+        "h": 0.3285675048828125
+      },
+      "transitionPath": null,
+      "motionPrompt": ""
+    }
+  ]
+}

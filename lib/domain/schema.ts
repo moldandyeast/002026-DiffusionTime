@@ -17,7 +17,7 @@ export const HotspotSchema = z.object({
 
 export const SceneRevisionSchema = z.object({
   id: z.string(),
-  kind: z.enum(["generate", "edit-language", "edit-mask"]),
+  kind: z.enum(["generate", "edit-language", "edit-mask", "import"]),
   prompt: z.string(),
   maskPath: z.string().optional(),
   resultPath: z.string(),
