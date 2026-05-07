@@ -169,3 +169,12 @@ a:hover { color: var(--accent-blue); }
   from { opacity: 0; }
   to   { opacity: 1; }
 }
+
+/* Marching dashes — flow direction goes source → target.
+   The pattern is `6 6` so each cycle of 12 px = one full dash + gap. */
+@keyframes ff-edge-flow {
+  to { stroke-dashoffset: -24; }
+}
+.ff-edge-flow {
+  animation: ff-edge-flow 1.2s linear infinite;
+}

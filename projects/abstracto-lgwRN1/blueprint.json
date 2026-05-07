@@ -9,8 +9,8 @@
       "id": "DNJVqKPu",
       "title": "Untitled",
       "position": {
-        "x": -230.9830783013297,
-        "y": -109.99426503609966
+        "x": -269.60467576336254,
+        "y": -26.130224832828407
       },
       "prompt": "the small character is not yet in the frame",
       "modelChoice": "flux-2-pro-edit",
@@ -35,8 +35,8 @@
       "id": "-xbpp83q",
       "title": "Untitled",
       "position": {
-        "x": 102.72117322008341,
-        "y": -23.12861713172557
+        "x": 136.96623035223183,
+        "y": -180.80140990798185
       },
       "prompt": "the small character from the robot appears at the bottom of the stairs",
       "modelChoice": "flux-2-pro-edit",
@@ -56,6 +56,39 @@
           "prompt": "the small character from the robot appears at the bottom of the stairs",
           "resultPath": "assets/scenes/-xbpp83q/rev/b5-zuOex.png",
           "createdAt": "2026-05-07T10:26:22.085Z"
+        },
+        {
+          "id": "Z_cMBNdN",
+          "kind": "generate",
+          "prompt": "the small character from the robot appears at the bottom of the stairs",
+          "resultPath": "assets/scenes/-xbpp83q/rev/Z_cMBNdN.png",
+          "createdAt": "2026-05-07T10:33:01.394Z"
+        }
+      ]
+    },
+    {
+      "id": "dS8BHVjE",
+      "title": "Untitled",
+      "position": {
+        "x": -2.908807084267224,
+        "y": 153.3867137947715
+      },
+      "prompt": "the boy now holds the balls",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [],
+      "sceneRefIds": [
+        "-xbpp83q"
+      ],
+      "stillPath": "assets/scenes/dS8BHVjE/rev/qGCA5q97.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "qGCA5q97",
+          "kind": "generate",
+          "prompt": "the boy now holds the balls",
+          "resultPath": "assets/scenes/dS8BHVjE/rev/qGCA5q97.png",
+          "createdAt": "2026-05-07T10:37:05.507Z"
         }
       ]
     }
@@ -71,7 +104,7 @@
         "w": 0.29361665775242174,
         "h": 0.35874135178286326
       },
-      "transitionPath": null,
+      "transitionPath": "assets/transitions/joQo1dUb.mp4",
       "transitionModel": "seedance-pro",
       "motionPrompt": "both characters appear. the one the stairs is moving more like a fluid (enters from the left), the boy walks in from the right corner. "
     }
