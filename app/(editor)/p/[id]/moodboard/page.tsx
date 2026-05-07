@@ -1,0 +1,126 @@
+"use client"
+import "@xyflow/react/dist/style.css"
+import { ReactFlow, Background, Controls, useNodesState } from "@xyflow/react"
+import { useEffect, useMemo, useState, useCallback, useRef } from "react"
+import { nanoid } from "nanoid"
+import type { Moodboard, MoodboardImage } from "@/lib/domain/types"
+import { ImageNode } from "@/lib/canvas/ImageNode"
+import { WorldBibleNode } from "@/lib/canvas/WorldBibleNode"
+
+const nodeTypes = { image: ImageNode, worldBible: WorldBibleNode }
+
+export default function MoodboardPage({ params }: { params: { id: string } }) {
+  const [mb, setMb] = useState<Moodboard | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    fetch(`/api/projects/${params.id}/moodboard`).then((r) => r.json()).then(setMb)
+  }, [params.id])
+
+  const resolveAsset = useCallback(
+    (p: string) => `/api/projects/${params.id}/asset?path=${encodeURIComponent(p)}`,
+    [params.id],
+  )
+
+  async function persist(next: Moodboard) {
+    setMb(next)
+    await fetch(`/api/projects/${params.id}/moodboard`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(next),
+    })
+  }
+
+  const nodes = useMemo(() => {
+    if (!mb) return []
+    return [
+      {
+        id: "world-bible",
+        type: "worldBible",
+        position: mb.worldBiblePosition,
+        data: {
+          worldBible: mb.worldBible,
+          onChange: (next: string) => persist({ ...mb, worldBible: next }),
+        },
+      },
+      ...mb.images.map((img) => ({
+        id: img.id,
+        type: "image",
+        position: img.position,
+        data: {
+          image: img,
+          resolveAsset,
+          onDelete: () =>
+            persist({ ...mb, images: mb.images.filter((i) => i.id !== img.id) }),
+        },
+      })),
+    ]
+  }, [mb, resolveAsset])
+
+  const [rfNodes, setRfNodes, onNodesChange] = useNodesState(nodes)
+  useEffect(() => setRfNodes(nodes), [nodes, setRfNodes])
+
+  async function handleUpload(files: FileList | null) {
+    if (!mb || !files || files.length === 0) return
+    let current = mb
+    for (const file of Array.from(files)) {
+      const id = nanoid(8)
+      const ext = (file.name.split(".").pop() ?? "png").toLowerCase()
+      const path = `assets/moodboard/${id}.${ext}`
+      const buf = Buffer.from(await file.arrayBuffer())
+      await fetch(`/api/projects/${params.id}/asset?path=${encodeURIComponent(path)}`, {
+        method: "PUT",
+        body: buf,
+      })
+      const img: MoodboardImage = {
+        id,
+        position: { x: 200 + current.images.length * 40, y: 100 + current.images.length * 40 },
+        source: "uploaded",
+        path,
+      }
+      current = { ...current, images: [...current.images, img] }
+    }
+    await persist(current)
+  }
+
+  if (!mb) return <div>Loading…</div>
+
+  return (
+    <div style={{ position: "relative", height: "100%" }}>
+      <div style={{ position: "absolute", top: 8, left: 8, zIndex: 10, display: "flex", gap: 8, background: "#fff", padding: 8, border: "1px solid #ddd", borderRadius: 6 }}>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          multiple
+          style={{ display: "none" }}
+          onChange={(e) => handleUpload(e.target.files)}
+        />
+        <button onClick={() => fileRef.current?.click()}>+ Upload image</button>
+      </div>
+      <ReactFlow
+        nodes={rfNodes}
+        edges={[]}
+        nodeTypes={nodeTypes}
+        onNodesChange={onNodesChange}
+        onNodeDragStop={async (_, node) => {
+          if (!mb) return
+          if (node.id === "world-bible") {
+            await persist({ ...mb, worldBiblePosition: { x: node.position.x, y: node.position.y } })
+          } else {
+            await persist({
+              ...mb,
+              images: mb.images.map((img) =>
+                img.id !== node.id ? img : { ...img, position: { x: node.position.x, y: node.position.y } },
+              ),
+            })
+          }
+        }}
+        fitView
+      >
+        <Background />
+        <Controls />
+      </ReactFlow>
+    </div>
+  )
+}
