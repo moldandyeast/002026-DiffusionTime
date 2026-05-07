@@ -49,31 +49,29 @@ export function allWarmupAssets(bp: Blueprint, resolveAsset: (p: string) => stri
 }
 
 /**
- * Resolves when the asset is buffered enough to play smoothly, or after a
- * timeout (so a single slow asset doesn't block the whole warmup).
+ * Resolves when the asset bytes have been pulled into the HTTP cache, or
+ * after a timeout (so a single slow asset doesn't hang the whole warmup).
+ *
+ * Uses fetch() rather than Image()/<video> elements because the latter rely
+ * on `canplaythrough`/`onload` events that are unreliable for videos
+ * (detached <video> elements often don't commit to buffering, and
+ * canplaythrough firing depends on the server supporting Range requests).
+ * Draining the body via fetch lands the bytes in the HTTP cache; the actual
+ * <img>/<video> element pulls from cache when it mounts.
  */
-export function preloadOne(url: string, timeoutMs = 12000): Promise<void> {
-  if (typeof window === "undefined") return Promise.resolve()
-  return new Promise<void>((resolve) => {
-    let done = false
-    const finish = () => { if (!done) { done = true; resolve() } }
-    const t = setTimeout(finish, timeoutMs)
-
-    if (url.endsWith(".mp4") || url.endsWith(".webm")) {
-      const v = document.createElement("video")
-      v.preload = "auto"
-      v.muted = true
-      v.playsInline = true
-      v.addEventListener("canplaythrough", () => { clearTimeout(t); finish() }, { once: true })
-      v.addEventListener("loadeddata", () => { clearTimeout(t); finish() }, { once: true })
-      v.addEventListener("error", () => { clearTimeout(t); finish() }, { once: true })
-      v.src = url
-      v.load()
-    } else {
-      const img = new Image()
-      img.onload = () => { clearTimeout(t); finish() }
-      img.onerror = () => { clearTimeout(t); finish() }
-      img.src = url
+export async function preloadOne(url: string, timeoutMs = 15000): Promise<void> {
+  if (typeof window === "undefined") return
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs)
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, credentials: "same-origin" })
+    if (r.ok && r.body) {
+      // Drain the response body so it's fully cached by the browser.
+      await r.arrayBuffer()
     }
-  })
+  } catch {
+    // Timeout or network error — swallow so warmup completes regardless.
+  } finally {
+    clearTimeout(timer)
+  }
 }

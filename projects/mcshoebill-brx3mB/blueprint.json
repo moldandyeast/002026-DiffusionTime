@@ -3,14 +3,14 @@
   "id": "mcshoebill-brx3mB",
   "title": "mcshoebill",
   "ratio": "16:9",
-  "startSceneId": "YY-ZJ0Ua",
+  "startSceneId": "Q51E8cUO",
   "scenes": [
     {
       "id": "Q51E8cUO",
       "title": "Untitled",
       "position": {
-        "x": -111.86993960292443,
-        "y": 97.81208512710487
+        "x": -98.87390126122466,
+        "y": 6.839816735206526
       },
       "prompt": "generate this as a character in a void. ",
       "modelChoice": "flux-2-pro-edit",
@@ -23,7 +23,7 @@
       ],
       "stillPath": "assets/scenes/Q51E8cUO/rev/egfa07eX.png",
       "loopPath": null,
-      "loopModel": "pixverse-4.5",
+      "loopModel": "kling-1.6-pro",
       "history": [
         {
           "id": "lmko7Qpn",
