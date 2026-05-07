@@ -134,7 +134,21 @@ export function Inspector({
 
       <LanguageEditBox onSubmit={onLanguageEdit} disabled={!scene.stillPath || busy} />
       <button onClick={onMaskEdit} disabled={!scene.stillPath || busy} style={{ width: "100%", marginTop: 6 }}>Mask edit&hellip;</button>
-      <button onClick={onAnimate} disabled={!scene.stillPath || busy} style={{ width: "100%", marginTop: 6 }}>Animate (loop)</button>
+
+      <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+        <select
+          value={scene.loopModel}
+          onChange={(e) => onChange({ ...scene, loopModel: e.target.value as Scene["loopModel"] })}
+          style={{ flex: 1, padding: 6, fontSize: 12 }}
+          title="Video model for loop animation"
+        >
+          <option value="pixverse-4.5">pixverse 4.5</option>
+          <option value="kling-1.6-pro">kling 1.6 pro</option>
+          <option value="seedance-pro">seedance pro</option>
+          <option value="vidu-q1">vidu q1</option>
+        </select>
+        <button onClick={onAnimate} disabled={!scene.stillPath || busy} style={{ flex: 1 }}>Animate (loop)</button>
+      </div>
 
       <hr style={{ margin: "12px 0" }} />
 

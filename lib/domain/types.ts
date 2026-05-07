@@ -32,6 +32,8 @@ export type Scene = {
   sceneRefIds: string[]
   stillPath: string | null
   loopPath: string | null
+  // Which video model the "Animate (loop)" action uses for this scene.
+  loopModel: TransitionModel
   history: SceneRevision[]
 }
 

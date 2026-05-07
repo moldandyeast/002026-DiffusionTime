@@ -137,6 +137,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
       sceneRefIds: [],
       stillPath: null,
       loopPath: null,
+      loopModel: "pixverse-4.5",
       history: [],
     }
     await persistBlueprint({
@@ -304,6 +305,25 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
             >
               Edit hotspot
             </button>
+            <select
+              value={c.transitionModel ?? "pixverse-4.5"}
+              onChange={async (e) => {
+                const next = e.target.value as NonNullable<typeof c.transitionModel>
+                await persistBlueprint({
+                  ...bp,
+                  connections: bp.connections.map((x) =>
+                    x.id === c.id ? { ...x, transitionModel: next } : x,
+                  ),
+                })
+              }}
+              style={{ width: "100%", marginTop: 8, padding: 6, fontSize: 12 }}
+              title="Video model for transition"
+            >
+              <option value="pixverse-4.5">pixverse 4.5</option>
+              <option value="kling-1.6-pro">kling 1.6 pro</option>
+              <option value="seedance-pro">seedance pro</option>
+              <option value="vidu-q1">vidu q1</option>
+            </select>
             <button
               style={{ width: "100%", marginTop: 8 }}
               onClick={async () => {

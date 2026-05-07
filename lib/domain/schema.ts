@@ -35,6 +35,7 @@ export const SceneSchema = z.object({
   sceneRefIds: z.array(z.string()).default([]),
   stillPath: z.string().nullable(),
   loopPath: z.string().nullable(),
+  loopModel: TransitionModelSchema.default("pixverse-4.5"),
   history: z.array(SceneRevisionSchema),
 })
 

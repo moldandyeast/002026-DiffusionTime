@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "play-2-yLnAi8",
+  "title": "play 2",
+  "ratio": "4:3",
+  "startSceneId": "2WC7l4EP",
+  "scenes": [
+    {
+      "id": "2WC7l4EP",
+      "title": "Start",
+      "position": {
+        "x": 100,
+        "y": 100
+      },
+      "prompt": "an empty desert landscape ",
+      "modelChoice": "nano-banana",
+      "refIds": [
+        "-83tA_ox",
+        "kDBZ4JuC",
+        "V3I906yb",
+        "H4flPaBo"
+      ],
+      "sceneRefIds": [],
+      "stillPath": "assets/scenes/2WC7l4EP/rev/3JwPOaCl.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "3JwPOaCl",
+          "kind": "generate",
+          "prompt": "an empty desert landscape ",
+          "resultPath": "assets/scenes/2WC7l4EP/rev/3JwPOaCl.png",
+          "createdAt": "2026-05-07T08:16:27.657Z"
+        }
+      ]
+    }
+  ],
+  "connections": []
+}
