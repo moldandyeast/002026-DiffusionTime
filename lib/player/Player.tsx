@@ -283,7 +283,10 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
 const mediaStyle: React.CSSProperties = {
   width: "100%",
   height: "100%",
-  objectFit: "contain",
+  // Fill the frame fully. Generated images come back at the project ratio
+  // so they fit exactly; imports/uploads with off-aspect dimensions crop
+  // at the edges rather than letterboxing.
+  objectFit: "cover",
   display: "block",
   background: "#000",
   userSelect: "none",

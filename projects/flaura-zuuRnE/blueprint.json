@@ -3,21 +3,23 @@
   "id": "flaura-zuuRnE",
   "title": "flaura",
   "ratio": "4:3",
-  "startSceneId": "tscCXoZi",
+  "startSceneId": "R7kVgty6",
   "scenes": [
     {
       "id": "tscCXoZi",
       "title": "Untitled",
       "position": {
-        "x": -464.25239520967955,
-        "y": 91.62069713746143
+        "x": -203.74068205737734,
+        "y": -375.8776515743647
       },
       "prompt": "",
       "modelChoice": "flux-2-pro-edit",
       "refIds": [
         "ITeeFjJ4"
       ],
-      "sceneRefIds": [],
+      "sceneRefIds": [
+        "R7kVgty6"
+      ],
       "stillPath": "assets/scenes/tscCXoZi/rev/IMbAeafc.png",
       "loopPath": null,
       "loopModel": "pixverse-4.5",
@@ -35,8 +37,8 @@
       "id": "Mv_L2Gpg",
       "title": "Untitled",
       "position": {
-        "x": 25.135649453686455,
-        "y": 35.25098986694093
+        "x": 20.570974972051943,
+        "y": 50.536524569816464
       },
       "prompt": "a zoomed in view on the green hill in the lower left area. there are abstract figures on it ",
       "modelChoice": "nano-banana",
@@ -58,6 +60,58 @@
           "createdAt": "2026-05-07T11:01:51.003Z"
         }
       ]
+    },
+    {
+      "id": "R7kVgty6",
+      "title": "Untitled",
+      "position": {
+        "x": -567.9480041452646,
+        "y": -27.140888979508734
+      },
+      "prompt": "",
+      "modelChoice": "nano-banana",
+      "refIds": [],
+      "sceneRefIds": [
+        "Mv_L2Gpg"
+      ],
+      "stillPath": "assets/scenes/R7kVgty6/rev/YjpP6v4T.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "YjpP6v4T",
+          "kind": "import",
+          "prompt": "import from moodboard",
+          "resultPath": "assets/scenes/R7kVgty6/rev/YjpP6v4T.png",
+          "createdAt": "2026-05-07T11:07:25.908Z"
+        }
+      ]
+    },
+    {
+      "id": "AYgl0I1-",
+      "title": "Untitled",
+      "position": {
+        "x": 105.21023555305601,
+        "y": -372.3573708352683
+      },
+      "prompt": "everyone has wings now",
+      "modelChoice": "nano-banana",
+      "refIds": [],
+      "sceneRefIds": [
+        "Mv_L2Gpg"
+      ],
+      "stillPath": "assets/scenes/AYgl0I1-/rev/u-gO6DO-.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "u-gO6DO-",
+          "kind": "generate",
+          "prompt": "everyone has wings now",
+          "resultPath": "assets/scenes/AYgl0I1-/rev/u-gO6DO-.png",
+          "createdAt": "2026-05-07T11:16:12.660Z"
+        }
+      ]
     }
   ],
   "connections": [
@@ -71,8 +125,37 @@
         "w": 0.19997335407063702,
         "h": 0.3285675048828125
       },
-      "transitionPath": null,
-      "motionPrompt": ""
+      "transitionPath": "assets/transitions/IUa9sGWe.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "the camera slowly zooms into the dankcing characters"
+    },
+    {
+      "id": "qLHEf3ps",
+      "fromSceneId": "R7kVgty6",
+      "toSceneId": "tscCXoZi",
+      "hotspot": {
+        "x": 0.06299685935813132,
+        "y": 0.173492431640625,
+        "w": 0.27989743841397585,
+        "h": 0.66314697265625
+      },
+      "transitionPath": "assets/transitions/qLHEf3ps.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "a magacial weird zoom into the surface"
+    },
+    {
+      "id": "yQpggeOF",
+      "fromSceneId": "Mv_L2Gpg",
+      "toSceneId": "R7kVgty6",
+      "hotspot": {
+        "x": 0.3815074079108332,
+        "y": 0.48340207557211284,
+        "w": 0.15026505369036297,
+        "h": 0.1992017030335284
+      },
+      "transitionPath": "assets/transitions/yQpggeOF.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "hyperspace into the head, through binaural brain. "
     }
   ]
 }
