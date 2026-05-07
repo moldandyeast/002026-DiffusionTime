@@ -1,5 +1,5 @@
-import Link from "next/link"
 import { getStorage } from "@/lib/storage/instance"
+import { WorkspaceNav } from "./_workspace-nav"
 
 export default async function ProjectLayout({
   children,
@@ -11,24 +11,7 @@ export default async function ProjectLayout({
   const m = await getStorage().readManifest(params.id)
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
-      <header
-        style={{
-          display: "flex",
-          gap: 16,
-          alignItems: "center",
-          padding: "8px 16px",
-          borderBottom: "1px solid #ddd",
-        }}
-      >
-        <Link href="/">← Projects</Link>
-        <strong>{m.title}</strong>
-        <span style={{ opacity: 0.5 }}>{m.ratio}</span>
-        <nav style={{ marginLeft: "auto", display: "flex", gap: 16 }}>
-          <Link href={`/p/${params.id}/story`}>Story</Link>
-          <Link href={`/p/${params.id}/moodboard`}>Moodboard</Link>
-          <Link href={`/p/${params.id}/play`}>Play</Link>
-        </nav>
-      </header>
+      <WorkspaceNav id={params.id} title={m.title} ratio={m.ratio} />
       <div style={{ flex: 1, minHeight: 0 }}>{children}</div>
     </div>
   )

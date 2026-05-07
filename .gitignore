@@ -38,5 +38,6 @@ next-env.d.ts
 # project-specific
 projects/*/assets/
 exports/
+dist/
 .env.local
 *.log

@@ -25,7 +25,7 @@ export type ExportValidation = {
 
 export function validateForExport(bp: Blueprint): ExportValidation {
   const reachable = reachableSceneIds(bp)
-  const reachableArr = [...reachable]
+  const reachableArr = Array.from(reachable)
   const unreachable = bp.scenes.map((s) => s.id).filter((id) => !reachable.has(id))
   const missingStills = bp.scenes.filter((s) => reachable.has(s.id) && !s.stillPath).map((s) => s.id)
   const startSceneMissing = !bp.scenes.some((s) => s.id === bp.startSceneId)
