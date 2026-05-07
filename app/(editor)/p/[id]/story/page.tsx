@@ -192,6 +192,15 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
               })
             }}
             onGenerate={() => generateForSelected()}
+            onAnimate={async () => {
+              await fetch("/api/render/loop", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ projectId: params.id, sceneId: scene.id }),
+              })
+              const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
+              setBp(fresh)
+            }}
             onSetStart={() => persistBlueprint({ ...bp, startSceneId: scene.id })}
             onDelete={async () => {
               if (!confirm("Delete this scene?")) return

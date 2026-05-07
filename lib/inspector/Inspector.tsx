@@ -6,6 +6,7 @@ export function Inspector({
   resolveAsset,
   onChange,
   onGenerate,
+  onAnimate,
   onLanguageEdit,
   onMaskEdit,
   onSetStart,
@@ -17,6 +18,7 @@ export function Inspector({
   resolveAsset: (path: string) => string
   onChange: (next: Scene) => void
   onGenerate: () => void
+  onAnimate: () => void
   onLanguageEdit: (instruction: string) => void
   onMaskEdit: () => void
   onSetStart: () => void
@@ -72,6 +74,7 @@ export function Inspector({
 
       <LanguageEditBox onSubmit={onLanguageEdit} disabled={!scene.stillPath || busy} />
       <button onClick={onMaskEdit} disabled={!scene.stillPath || busy} style={{ width: "100%", marginTop: 6 }}>Mask edit&hellip;</button>
+      <button onClick={onAnimate} disabled={!scene.stillPath || busy} style={{ width: "100%", marginTop: 6 }}>Animate (loop)</button>
 
       <hr style={{ margin: "12px 0" }} />
 

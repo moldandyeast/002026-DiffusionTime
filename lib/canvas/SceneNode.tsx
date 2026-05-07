@@ -27,11 +27,14 @@ export function SceneNode({ data }: { data: SceneNodeData }) {
         {scene.title || "Untitled scene"}
       </div>
       <div style={{ aspectRatio: "16 / 9", background: "#eee", display: "grid", placeItems: "center" }}>
-        {src ? (
-          <img src={src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-        ) : (
-          <span style={{ fontSize: 12, color: "#888" }}>not generated yet</span>
-        )}
+        {scene.loopPath
+          ? (
+            // eslint-disable-next-line jsx-a11y/media-has-caption
+            <video src={resolveAsset(scene.loopPath)} autoPlay muted loop playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          )
+          : src
+          ? <img src={src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          : <span style={{ fontSize: 12, color: "#888" }}>not generated yet</span>}
       </div>
       <Handle type="target" position={Position.Left} />
       <Handle type="source" position={Position.Right} />
