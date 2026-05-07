@@ -107,6 +107,33 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
   // Surface chrome briefly each scene change so the title chip cycles.
   useEffect(() => { showChrome() }, [state.currentSceneId, showChrome])
 
+  // Compute the stage dimensions explicitly. CSS-only aspect-ratio sizing
+  // collapses when the inner content is absolutely positioned (which the
+  // animated .ff-scene-frame is), so we measure the viewport and size the
+  // stage in JS. Robust across browsers, handles fullscreen + window resize.
+  const ratioNum =
+    blueprint.ratio === "1:1" ? 1 :
+    blueprint.ratio === "4:3" ? 4 / 3 :
+    16 / 9
+  const [stage, setStage] = useState({ w: 0, h: 0 })
+  useEffect(() => {
+    function recompute() {
+      const el = containerRef.current
+      const w = el?.clientWidth ?? window.innerWidth
+      const h = el?.clientHeight ?? window.innerHeight
+      const stageW = Math.min(w, h * ratioNum)
+      const stageH = stageW / ratioNum
+      setStage({ w: Math.floor(stageW), h: Math.floor(stageH) })
+    }
+    recompute()
+    window.addEventListener("resize", recompute)
+    document.addEventListener("fullscreenchange", recompute)
+    return () => {
+      window.removeEventListener("resize", recompute)
+      document.removeEventListener("fullscreenchange", recompute)
+    }
+  }, [ratioNum])
+
   const scene = blueprint.scenes.find((s) => s.id === state.currentSceneId)
   const outgoing = useMemo(
     () => blueprint.connections.filter((c) => c.fromSceneId === state.currentSceneId),
@@ -124,7 +151,6 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
     )
   }
 
-  const aspect = blueprint.ratio === "1:1" ? "1 / 1" : blueprint.ratio === "4:3" ? "4 / 3" : "16 / 9"
   const activeTransition: Connection | undefined =
     state.phase === "transition"
       ? blueprint.connections.find((c) => c.id === state.activeConnectionId)
@@ -154,20 +180,16 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
         <div
           style={{
             position: "relative",
-            aspectRatio: aspect,
-            maxHeight: "100%",
-            maxWidth: "100%",
-            width: "100%",
-            height: "100%",
-            display: "grid",
-            placeItems: "center",
+            width: stage.w || "auto",
+            height: stage.h || "auto",
+            overflow: "hidden",
+            background: "#000",
           }}
         >
-          <div style={{ position: "relative", aspectRatio: aspect, maxHeight: "100%", maxWidth: "100%", width: "auto", height: "auto", overflow: "hidden" }}>
-            <div
-              key={`frame-${state.phase}-${state.currentSceneId}-${state.activeConnectionId ?? ""}`}
-              className="ff-scene-frame"
-            >
+          <div
+            key={`frame-${state.phase}-${state.currentSceneId}-${state.activeConnectionId ?? ""}`}
+            className="ff-scene-frame"
+          >
               {state.phase === "scene" && scene.loopPath && (
                 // eslint-disable-next-line jsx-a11y/media-has-caption
                 <video
@@ -316,7 +338,6 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
                 </div>
               </div>
             )}
-          </div>
         </div>
 
         {/* Top-right floating chrome — auto-hides on idle. */}

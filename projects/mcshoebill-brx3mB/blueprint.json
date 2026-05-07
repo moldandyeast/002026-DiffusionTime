@@ -46,7 +46,7 @@
       "title": "Untitled",
       "position": {
         "x": -341.75152200728735,
-        "y": -333.9572902058021
+        "y": -339.1134320083209
       },
       "prompt": "generate our cypherphunk shoebill in alpha male pose in void. ",
       "modelChoice": "flux-2-pro-edit",
@@ -97,8 +97,8 @@
       "id": "jApgxCcT",
       "title": "make the character now",
       "position": {
-        "x": 330.3162701993171,
-        "y": -724.1892809285538
+        "x": 239.5681744749868,
+        "y": -723.15805256805
       },
       "prompt": "make the character now have a futuristic gun (third person shooter view. )",
       "modelChoice": "flux-2-pro-edit",
@@ -149,8 +149,8 @@
       "id": "HN5_1hLu",
       "title": "Untitled",
       "position": {
-        "x": 76.00460845474012,
-        "y": -376.7455803685985
+        "x": 359.43725445770673,
+        "y": -325.2123720044228
       },
       "prompt": "both character are captured perfecty as they are and they stand opposite of each  other in a fighting area, inspired by games like mortal combat and tekken",
       "modelChoice": "flux-2-pro-edit",
@@ -246,7 +246,7 @@
         "w": 0.3,
         "h": 0.3
       },
-      "transitionPath": null,
+      "transitionPath": "assets/transitions/6t9oGDFK.mp4",
       "transitionModel": "seedance-pro",
       "motionPrompt": "we zoom in the head and blink and then view it through their eyes. "
     },
