@@ -97,8 +97,8 @@
       "id": "jApgxCcT",
       "title": "make the character now",
       "position": {
-        "x": 391.46656484318197,
-        "y": -609.3008485673531
+        "x": 330.3162701993171,
+        "y": -724.1892809285538
       },
       "prompt": "make the character now have a futuristic gun (third person shooter view. )",
       "modelChoice": "flux-2-pro-edit",
@@ -149,8 +149,8 @@
       "id": "HN5_1hLu",
       "title": "Untitled",
       "position": {
-        "x": 330.09932889607796,
-        "y": -157.5418858240488
+        "x": 385.69050584504595,
+        "y": -296.51982819646895
       },
       "prompt": "both character are captured perfecty as they are and they stand opposite of each  other in a fighting area, inspired by games like mortal combat and tekken",
       "modelChoice": "flux-2-pro-edit",

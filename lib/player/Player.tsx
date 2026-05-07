@@ -2,7 +2,7 @@
 import { useReducer, useMemo, useEffect, useState, useRef, useCallback } from "react"
 import type { Blueprint, Connection } from "@/lib/domain/types"
 import { createPlayerState, navigate, transitionEnded, restart, type PlayerState } from "./stateMachine"
-import { outgoingAssets, allWarmupAssets, preloadOne } from "./preload"
+import { allWarmupAssets, preloadOne } from "./preload"
 
 export type PlayerProps = {
   blueprint: Blueprint
@@ -107,7 +107,6 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
     return <WarmupScreen loaded={warmupProgress.loaded} total={warmupProgress.total} />
   }
 
-  const preloadUrls = outgoingAssets(blueprint, state.currentSceneId, resolveAsset)
   const aspect = blueprint.ratio === "1:1" ? "1 / 1" : blueprint.ratio === "4:3" ? "4 / 3" : "16 / 9"
   const activeTransition: Connection | undefined =
     state.phase === "transition"
@@ -118,9 +117,6 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
 
   return (
     <>
-      {preloadUrls.map((url) => (
-        <link key={url} rel="preload" as={url.endsWith(".mp4") ? "video" : "image"} href={url} />
-      ))}
       <div
         ref={containerRef}
         onMouseMove={showChrome}
