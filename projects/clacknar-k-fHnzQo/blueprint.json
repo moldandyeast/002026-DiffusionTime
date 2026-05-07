@@ -65,7 +65,7 @@
       "id": "N3NzI9W1",
       "title": "its a zoomed out",
       "position": {
-        "x": 695.4304543465154,
+        "x": 627.4205709529499,
         "y": 420.58196560337484
       },
       "prompt": "its a zoomed out view and on the right side is now a viking ship battling the storm, with a brave viking standing at the front, with a torch, only the fire is colored.",
@@ -399,14 +399,22 @@
         "w": 0.18056253517729354,
         "h": 0.6373815288516061
       },
-      "transitionPath": null,
+      "transitionPath": "assets/transitions/1gF0jL2y/j_3youbf.mp4",
       "transitionModel": "kling-1.6-pro",
       "motionPrompt": "as the wave breaches we realize there is a sxophon player on top of the lighthouse. we fly around the light house to see him. ",
       "labelOffset": {
         "x": 0,
         "y": 0
       },
-      "transitionHistory": []
+      "transitionHistory": [
+        {
+          "id": "j_3youbf",
+          "model": "kling-1.6-pro",
+          "motionPrompt": "as the wave breaches we realize there is a sxophon player on top of the lighthouse. we fly around the light house to see him. ",
+          "resultPath": "assets/transitions/1gF0jL2y/j_3youbf.mp4",
+          "createdAt": "2026-05-07T14:05:14.366Z"
+        }
+      ]
     },
     {
       "id": "TcOzvaxh",
@@ -438,7 +446,7 @@
       },
       "transitionPath": "assets/transitions/LoCdr_oC/n971zI1H.mp4",
       "transitionModel": "kling-1.6-pro",
-      "motionPrompt": "trainsition to the sky emotionally loaded b",
+      "motionPrompt": "trainsition to the sky emotionally loaded",
       "labelOffset": {
         "x": 0,
         "y": -0.16392009793995044

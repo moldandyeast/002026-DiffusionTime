@@ -46,6 +46,8 @@ npm run dev
 
 Open `http://localhost:3000`. Create a project, pick a ratio, and you're authoring.
 
+Three example projects ship with the repo — *abstracto*, *clacknarök*, and *stardust* — to show the shape of a real authoring file. Their **story graphs and moodboard configs are committed** (the JSON), but their **rendered assets are not** (gitignored, since they're large and ephemeral). When you open an example project, scenes will show the "not generated yet" placeholder until you regenerate them with your own fal key.
+
 If you ever see `Cannot find module './vendor-chunks/...'` or similar after a schema change, run:
 
 ```bash
