@@ -3,14 +3,14 @@
   "id": "mcshoebill-brx3mB",
   "title": "mcshoebill",
   "ratio": "16:9",
-  "startSceneId": "Q51E8cUO",
+  "startSceneId": "YY-ZJ0Ua",
   "scenes": [
     {
       "id": "Q51E8cUO",
       "title": "Untitled",
       "position": {
-        "x": -98.87390126122466,
-        "y": 6.839816735206526
+        "x": 27.511481562774634,
+        "y": 22.531210593759383
       },
       "prompt": "generate this as a character in a void. ",
       "modelChoice": "flux-2-pro-edit",
@@ -22,7 +22,7 @@
         "HN5_1hLu"
       ],
       "stillPath": "assets/scenes/Q51E8cUO/rev/egfa07eX.png",
-      "loopPath": null,
+      "loopPath": "assets/scenes/Q51E8cUO/loop.mp4",
       "loopModel": "kling-1.6-pro",
       "history": [
         {
@@ -149,8 +149,8 @@
       "id": "HN5_1hLu",
       "title": "Untitled",
       "position": {
-        "x": 385.69050584504595,
-        "y": -296.51982819646895
+        "x": 76.00460845474012,
+        "y": -376.7455803685985
       },
       "prompt": "both character are captured perfecty as they are and they stand opposite of each  other in a fighting area, inspired by games like mortal combat and tekken",
       "modelChoice": "flux-2-pro-edit",
@@ -162,7 +162,7 @@
       ],
       "stillPath": "assets/scenes/HN5_1hLu/rev/u8bMB8j_.png",
       "loopPath": "assets/scenes/HN5_1hLu/loop.mp4",
-      "loopModel": "pixverse-4.5",
+      "loopModel": "kling-1.6-pro",
       "history": [
         {
           "id": "k_PwzV4U",
@@ -273,8 +273,9 @@
         "w": 0.35410663645832546,
         "h": 0.7319119212346993
       },
-      "transitionPath": null,
-      "motionPrompt": "the wizard kicks his sticks and throws the other character into the voide and then celebrates. "
+      "transitionPath": "assets/transitions/MknRb7sr.mp4",
+      "transitionModel": "pixverse-4.5",
+      "motionPrompt": "the wizard sits on the stick its a broom now and he flies into the arena."
     },
     {
       "id": "svpS30VG",

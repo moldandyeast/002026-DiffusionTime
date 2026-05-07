@@ -36,7 +36,8 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
   // Warmup: preload every reachable asset before showing the player. This
   // makes the first scene + every navigation feel instant. We show a loader
   // with progress until done; a per-asset timeout prevents one slow asset
-  // from hanging everything.
+  // from hanging everything, and the user can skip past the loader after
+  // a brief delay if anything goes sideways.
   const [warmedUp, setWarmedUp] = useState(false)
   const [warmupProgress, setWarmupProgress] = useState({ loaded: 0, total: 0 })
   useEffect(() => {
@@ -44,10 +45,14 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
     const urls = allWarmupAssets(blueprint, resolveAsset)
     setWarmupProgress({ loaded: 0, total: urls.length })
     if (urls.length === 0) {
+      // Nothing to warm up (e.g. fresh project, no generated stills yet).
+      // Skip the loader entirely.
       setWarmedUp(true)
       return
     }
     let count = 0
+    const t0 = performance.now()
+    console.log("[player] warmup start", urls.length, "asset(s)")
     Promise.all(
       urls.map((url) =>
         preloadOne(url).then(() => {
@@ -57,10 +62,16 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
         }),
       ),
     ).then(() => {
-      if (!cancelled) setWarmedUp(true)
+      if (cancelled) return
+      console.log("[player] warmup done in", Math.round(performance.now() - t0), "ms")
+      setWarmedUp(true)
     })
     return () => { cancelled = true }
   }, [blueprint, resolveAsset])
+  const skipWarmup = useCallback(() => {
+    console.log("[player] warmup skipped by user")
+    setWarmedUp(true)
+  }, [])
 
   // Auto-hide chrome on idle.
   const [chromeVisible, setChromeVisible] = useState(true)
@@ -104,7 +115,13 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
   if (!scene) return <div style={{ color: "#fff", padding: 24 }}>scene missing</div>
 
   if (!warmedUp) {
-    return <WarmupScreen loaded={warmupProgress.loaded} total={warmupProgress.total} />
+    return (
+      <WarmupScreen
+        loaded={warmupProgress.loaded}
+        total={warmupProgress.total}
+        onSkip={skipWarmup}
+      />
+    )
   }
 
   const aspect = blueprint.ratio === "1:1" ? "1 / 1" : blueprint.ratio === "4:3" ? "4 / 3" : "16 / 9"
@@ -176,6 +193,48 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
                   onEnded={() => dispatch({ kind: "transition-end" })}
                   style={mediaStyle}
                 />
+              )}
+              {/* Friendly placeholder when the current scene has no media yet. */}
+              {state.phase === "scene" && !scene.loopPath && !scene.stillPath && (
+                <div style={{
+                  width: "100%", height: "100%",
+                  background: "#0a0a0b",
+                  display: "grid", placeItems: "center", padding: 24,
+                }}>
+                  <div style={{ display: "grid", gap: 12, placeItems: "center", textAlign: "center", maxWidth: 480 }}>
+                    <div style={{
+                      fontSize: 10, letterSpacing: "0.24em",
+                      textTransform: "uppercase", color: "rgba(255,255,255,0.45)",
+                    }}>
+                      scene not generated yet
+                    </div>
+                    <div style={{ fontSize: 13, color: "rgba(255,255,255,0.7)" }}>
+                      &ldquo;{scene.title || "untitled"}&rdquo;
+                    </div>
+                    {scene.prompt && (
+                      <div style={{
+                        fontSize: 11, color: "rgba(255,255,255,0.45)",
+                        fontStyle: "italic", maxHeight: 80, overflow: "hidden",
+                      }}>
+                        {scene.prompt.slice(0, 200)}
+                      </div>
+                    )}
+                    {exitHref && (
+                      <a
+                        href={exitHref}
+                        style={{
+                          ...minimalButtonStyle,
+                          padding: "8px 14px",
+                          fontSize: 11,
+                          textDecoration: "none",
+                          marginTop: 8,
+                        }}
+                      >
+                        ← back to story
+                      </a>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
 
@@ -354,8 +413,13 @@ const minimalButtonStyle: React.CSSProperties = {
   padding: 0,
 }
 
-function WarmupScreen({ loaded, total }: { loaded: number; total: number }) {
+function WarmupScreen({ loaded, total, onSkip }: { loaded: number; total: number; onSkip: () => void }) {
   const pct = total === 0 ? 100 : Math.round((loaded / total) * 100)
+  const [skipVisible, setSkipVisible] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setSkipVisible(true), 4000)
+    return () => clearTimeout(t)
+  }, [])
   return (
     <div style={{
       position: "fixed",
@@ -393,6 +457,27 @@ function WarmupScreen({ loaded, total }: { loaded: number; total: number }) {
         <div style={{ fontSize: 10, color: "rgba(255,255,255,0.4)" }}>
           {loaded} / {total} {total === 1 ? "asset" : "assets"}
         </div>
+        <button
+          onClick={onSkip}
+          style={{
+            marginTop: 12,
+            padding: "6px 14px",
+            fontSize: 10,
+            letterSpacing: "0.16em",
+            textTransform: "uppercase",
+            background: "transparent",
+            color: "rgba(255,255,255,0.55)",
+            border: "1px solid rgba(255,255,255,0.18)",
+            borderRadius: 4,
+            cursor: "pointer",
+            fontFamily: "inherit",
+            opacity: skipVisible ? 1 : 0,
+            transition: "opacity 400ms ease",
+            pointerEvents: skipVisible ? "auto" : "none",
+          }}
+        >
+          ▶ begin
+        </button>
       </div>
     </div>
   )
