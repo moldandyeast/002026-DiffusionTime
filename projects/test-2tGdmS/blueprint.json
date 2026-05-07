@@ -35,13 +35,13 @@
         "x": 19.380899521542716,
         "y": -45.35014889125136
       },
-      "prompt": "the people jump into the water and start swimming towards the boat. ",
+      "prompt": "the people jump into the water and start swimming towards the boat. its a direct continuation of the reference image. \n",
       "modelChoice": "nano-banana",
       "refIds": [],
       "sceneRefIds": [
         "0CNYnWWh"
       ],
-      "stillPath": "assets/scenes/CwQ9ncpi/rev/0JvnPNlG.png",
+      "stillPath": "assets/scenes/CwQ9ncpi/rev/FeOWC3jk.png",
       "loopPath": null,
       "history": [
         {
@@ -50,6 +50,20 @@
           "prompt": "the people jump into the water and start swimming towards the boat. ",
           "resultPath": "assets/scenes/CwQ9ncpi/rev/0JvnPNlG.png",
           "createdAt": "2026-05-07T07:52:02.724Z"
+        },
+        {
+          "id": "PayxA810",
+          "kind": "generate",
+          "prompt": "the people jump into the water and start swimming towards the boat. ",
+          "resultPath": "assets/scenes/CwQ9ncpi/rev/PayxA810.png",
+          "createdAt": "2026-05-07T07:53:28.239Z"
+        },
+        {
+          "id": "FeOWC3jk",
+          "kind": "generate",
+          "prompt": "the people jump into the water and start swimming towards the boat. its a direct continuation of the reference image. \n",
+          "resultPath": "assets/scenes/CwQ9ncpi/rev/FeOWC3jk.png",
+          "createdAt": "2026-05-07T07:54:02.951Z"
         }
       ]
     },

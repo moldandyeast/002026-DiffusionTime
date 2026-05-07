@@ -18,9 +18,22 @@ export type GenerateOutput = {
 export async function generate(input: GenerateInput): Promise<GenerateOutput> {
   const fal = getFalClient()
 
-  const fullPrompt = input.worldBible.trim()
-    ? `${input.worldBible}\n\n${input.prompt}`
-    : input.prompt
+  // When refs are attached, frame the prompt as a delta from the references —
+  // same world, lighting, palette, time of day, mood. Without this, models
+  // tend to treat refs as loose inspiration and drift wildly across scenes.
+  const continuationPrefix = input.refUrls.length > 0
+    ? "This image is a direct visual continuation of the attached reference image(s). " +
+      "Match exactly: lighting, time of day, color palette, photographic/artistic style, " +
+      "location aesthetic, atmospheric mood, and any recurring characters, props, vessels, " +
+      "or landmarks. Treat the references as the canonical look of this world. " +
+      "New action/composition for this frame: "
+    : ""
+
+  const sections = [
+    input.worldBible.trim(),
+    continuationPrefix + input.prompt,
+  ].filter((s) => s.length > 0)
+  const fullPrompt = sections.join("\n\n")
 
   // ENGINEER NOTE: Verify endpoint paths against fal.ai docs at run time.
   // The mapping below reflects v1 working endpoints; revisit if they change.
