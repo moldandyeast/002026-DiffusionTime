@@ -6,7 +6,7 @@ import {
 } from "@xyflow/react"
 import { useEffect, useMemo, useState, useCallback } from "react"
 import { nanoid } from "nanoid"
-import type { Blueprint, Connection, Scene } from "@/lib/domain/types"
+import type { Blueprint, Connection, Moodboard, Scene } from "@/lib/domain/types"
 import { SceneNode } from "@/lib/canvas/SceneNode"
 import { ConnectionEdge } from "@/lib/canvas/ConnectionEdge"
 import { HotspotEditor } from "@/lib/canvas/HotspotEditor"
@@ -18,12 +18,17 @@ const edgeTypes = { connection: ConnectionEdge }
 
 export default function StoryCanvas({ params }: { params: { id: string } }) {
   const [bp, setBp] = useState<Blueprint | null>(null)
+  const [mb, setMb] = useState<Moodboard | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [pendingConnection, setPendingConnection] = useState<RFConnection | null>(null)
   const [maskingScene, setMaskingScene] = useState<Scene | null>(null)
 
   useEffect(() => {
     fetch(`/api/projects/${params.id}/blueprint`).then((r) => r.json()).then(setBp)
+  }, [params.id])
+
+  useEffect(() => {
+    fetch(`/api/projects/${params.id}/moodboard`).then((r) => r.json()).then(setMb)
   }, [params.id])
 
   const resolveAsset = useCallback(
@@ -179,6 +184,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
             scene={scene}
             resolveAsset={resolveAsset}
             busy={false}
+            availableRefs={(mb?.images ?? []).map((i) => ({ id: i.id, path: i.path }))}
             onChange={async (next) => {
               await persistBlueprint({
                 ...bp,

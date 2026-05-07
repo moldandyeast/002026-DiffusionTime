@@ -11,6 +11,7 @@ export function Inspector({
   onSetStart,
   onDelete,
   busy,
+  availableRefs,
 }: {
   scene: Scene
   resolveAsset: (path: string) => string
@@ -21,6 +22,7 @@ export function Inspector({
   onSetStart: () => void
   onDelete: () => void
   busy: boolean
+  availableRefs: { id: string; path: string }[]
 }) {
   return (
     <aside style={{ width: 320, padding: 12, borderLeft: "1px solid #ddd", overflow: "auto", fontFamily: "Commit Mono, monospace", fontSize: 13 }}>
@@ -46,6 +48,20 @@ export function Inspector({
         <option value="flux-pro">flux-pro</option>
         <option value="flux-ultra">flux-ultra</option>
       </select>
+
+      <RefChips
+        scene={scene}
+        resolveAsset={resolveAsset}
+        refImages={availableRefs}
+        onToggle={(refId) =>
+          onChange({
+            ...scene,
+            refIds: scene.refIds.includes(refId)
+              ? scene.refIds.filter((r) => r !== refId)
+              : [...scene.refIds, refId],
+          })
+        }
+      />
 
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
         <button onClick={onGenerate} disabled={busy} style={{ flex: 1 }}>{busy ? "…" : "Generate"}</button>
@@ -84,6 +100,31 @@ export function Inspector({
 
       <button onClick={onDelete} style={{ color: "#c00", width: "100%" }}>Delete scene</button>
     </aside>
+  )
+}
+
+function RefChips({ scene, refImages, resolveAsset, onToggle }: {
+  scene: Scene
+  refImages: { id: string; path: string }[]
+  resolveAsset: (p: string) => string
+  onToggle: (refId: string) => void
+}) {
+  if (refImages.length === 0) return <div style={{ fontSize: 11, opacity: 0.5, marginTop: 8 }}>No moodboard refs yet</div>
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 8 }}>
+      {refImages.map((r) => {
+        const on = scene.refIds.includes(r.id)
+        return (
+          <button
+            key={r.id}
+            onClick={() => onToggle(r.id)}
+            style={{ padding: 0, border: on ? "2px solid #0070f3" : "1px solid #ddd" }}
+          >
+            <img src={resolveAsset(r.path)} alt="" style={{ width: 48, height: 48, objectFit: "cover", display: "block" }} />
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
