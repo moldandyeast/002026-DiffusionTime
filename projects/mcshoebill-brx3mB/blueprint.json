@@ -3,26 +3,334 @@
   "id": "mcshoebill-brx3mB",
   "title": "mcshoebill",
   "ratio": "16:9",
-  "startSceneId": "Q51E8cUO",
+  "startSceneId": "YY-ZJ0Ua",
   "scenes": [
     {
       "id": "Q51E8cUO",
       "title": "Untitled",
       "position": {
-        "x": 100,
-        "y": 100
+        "x": -111.86993960292443,
+        "y": 97.81208512710487
       },
       "prompt": "generate this as a character in a void. ",
       "modelChoice": "flux-2-pro-edit",
       "refIds": [
         "eMxwduDN"
       ],
-      "sceneRefIds": [],
-      "stillPath": null,
+      "sceneRefIds": [
+        "YY-ZJ0Ua",
+        "HN5_1hLu"
+      ],
+      "stillPath": "assets/scenes/Q51E8cUO/rev/egfa07eX.png",
       "loopPath": null,
       "loopModel": "pixverse-4.5",
-      "history": []
+      "history": [
+        {
+          "id": "lmko7Qpn",
+          "kind": "generate",
+          "prompt": "generate this as a character in a void. ",
+          "resultPath": "assets/scenes/Q51E8cUO/rev/lmko7Qpn.png",
+          "createdAt": "2026-05-07T11:41:08.211Z"
+        },
+        {
+          "id": "egfa07eX",
+          "kind": "edit-language",
+          "prompt": "the background should be dark and univers",
+          "resultPath": "assets/scenes/Q51E8cUO/rev/egfa07eX.png",
+          "createdAt": "2026-05-07T11:43:29.506Z"
+        }
+      ]
+    },
+    {
+      "id": "YY-ZJ0Ua",
+      "title": "Untitled",
+      "position": {
+        "x": -341.75152200728735,
+        "y": -333.9572902058021
+      },
+      "prompt": "generate our cypherphunk shoebill in alpha male pose in void. ",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [
+        "eMxwduDN"
+      ],
+      "sceneRefIds": [],
+      "stillPath": "assets/scenes/YY-ZJ0Ua/rev/x-MYEaLt.png",
+      "loopPath": "assets/scenes/YY-ZJ0Ua/loop.mp4",
+      "loopModel": "seedance-pro",
+      "history": [
+        {
+          "id": "x-MYEaLt",
+          "kind": "generate",
+          "prompt": "generate our cypherphunk shoebill in alpha male pose in void. ",
+          "resultPath": "assets/scenes/YY-ZJ0Ua/rev/x-MYEaLt.png",
+          "createdAt": "2026-05-07T11:42:36.510Z"
+        }
+      ]
+    },
+    {
+      "id": "pz87jCZl",
+      "title": "we see the character",
+      "position": {
+        "x": -248.69221748116246,
+        "y": -766.3685312098016
+      },
+      "prompt": "we see the character now in third person from the back.",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [],
+      "sceneRefIds": [
+        "YY-ZJ0Ua"
+      ],
+      "stillPath": "assets/scenes/pz87jCZl/rev/qcpyLsnd.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "qcpyLsnd",
+          "kind": "generate",
+          "prompt": "we see the character now in third person from the back.",
+          "resultPath": "assets/scenes/pz87jCZl/rev/qcpyLsnd.png",
+          "createdAt": "2026-05-07T11:44:15.517Z"
+        }
+      ]
+    },
+    {
+      "id": "jApgxCcT",
+      "title": "make the character now",
+      "position": {
+        "x": 391.46656484318197,
+        "y": -609.3008485673531
+      },
+      "prompt": "make the character now have a futuristic gun (third person shooter view. )",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [],
+      "sceneRefIds": [
+        "pz87jCZl"
+      ],
+      "stillPath": "assets/scenes/jApgxCcT/rev/FEgRN-Q_.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "FEgRN-Q_",
+          "kind": "generate",
+          "prompt": "make the character now have a futuristic gun (third person shooter view. )",
+          "resultPath": "assets/scenes/jApgxCcT/rev/FEgRN-Q_.png",
+          "createdAt": "2026-05-07T11:45:20.550Z"
+        }
+      ]
+    },
+    {
+      "id": "ExlnYtON",
+      "title": "now its a full",
+      "position": {
+        "x": 672.8994021777884,
+        "y": -768.9171333612803
+      },
+      "prompt": "now its a full first person shooter perspective.",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [],
+      "sceneRefIds": [
+        "jApgxCcT"
+      ],
+      "stillPath": "assets/scenes/ExlnYtON/rev/x9H7MlB7.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "x9H7MlB7",
+          "kind": "generate",
+          "prompt": "now its a full first person shooter perspective.",
+          "resultPath": "assets/scenes/ExlnYtON/rev/x9H7MlB7.png",
+          "createdAt": "2026-05-07T11:58:09.746Z"
+        }
+      ]
+    },
+    {
+      "id": "HN5_1hLu",
+      "title": "Untitled",
+      "position": {
+        "x": 330.09932889607796,
+        "y": -157.5418858240488
+      },
+      "prompt": "both character are captured perfecty as they are and they stand opposite of each  other in a fighting area, inspired by games like mortal combat and tekken",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [],
+      "sceneRefIds": [
+        "Q51E8cUO",
+        "YY-ZJ0Ua",
+        "ExlnYtON"
+      ],
+      "stillPath": "assets/scenes/HN5_1hLu/rev/u8bMB8j_.png",
+      "loopPath": "assets/scenes/HN5_1hLu/loop.mp4",
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "k_PwzV4U",
+          "kind": "generate",
+          "prompt": "both character stand opposite of each  other in a fighting area, inspired by games like mortal combat and tekken",
+          "resultPath": "assets/scenes/HN5_1hLu/rev/k_PwzV4U.png",
+          "createdAt": "2026-05-07T11:52:44.645Z"
+        },
+        {
+          "id": "u8bMB8j_",
+          "kind": "generate",
+          "prompt": "both character are captured perfecty as they are and they stand opposite of each  other in a fighting area, inspired by games like mortal combat and tekken",
+          "resultPath": "assets/scenes/HN5_1hLu/rev/u8bMB8j_.png",
+          "createdAt": "2026-05-07T11:58:51.598Z"
+        }
+      ]
+    },
+    {
+      "id": "ZglA6w3L",
+      "title": "the wizard now stand",
+      "position": {
+        "x": -604.739728529039,
+        "y": -100.03929865008217
+      },
+      "prompt": "the wizard now stand in front of a dark magical (dark elves) city ready to enter his rpg adventure. (also add game UI hud)",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [],
+      "sceneRefIds": [
+        "Q51E8cUO"
+      ],
+      "stillPath": "assets/scenes/ZglA6w3L/rev/R4bhICXY.png",
+      "loopPath": null,
+      "loopModel": "seedance-pro",
+      "history": [
+        {
+          "id": "R4bhICXY",
+          "kind": "generate",
+          "prompt": "the wizard now stand in front of a dark magical (dark elves) city ready to enter his rpg adventure. (also add game UI hud)",
+          "resultPath": "assets/scenes/ZglA6w3L/rev/R4bhICXY.png",
+          "createdAt": "2026-05-07T11:54:13.303Z"
+        }
+      ]
     }
   ],
-  "connections": []
+  "connections": [
+    {
+      "id": "m1wV7wtP",
+      "fromSceneId": "YY-ZJ0Ua",
+      "toSceneId": "pz87jCZl",
+      "hotspot": {
+        "x": 0.35,
+        "y": 0.35,
+        "w": 0.3,
+        "h": 0.3
+      },
+      "transitionPath": "assets/transitions/m1wV7wtP.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "make the character turn around"
+    },
+    {
+      "id": "AwskKhJL",
+      "fromSceneId": "pz87jCZl",
+      "toSceneId": "jApgxCcT",
+      "hotspot": {
+        "x": 0.35,
+        "y": 0.35,
+        "w": 0.3,
+        "h": 0.3
+      },
+      "transitionPath": "assets/transitions/AwskKhJL.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "some iron man robot stuff going on then he pulls the gun "
+    },
+    {
+      "id": "6t9oGDFK",
+      "fromSceneId": "jApgxCcT",
+      "toSceneId": "ExlnYtON",
+      "hotspot": {
+        "x": 0.35,
+        "y": 0.35,
+        "w": 0.3,
+        "h": 0.3
+      },
+      "transitionPath": null,
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "we zoom in the head and blink and then view it through their eyes. "
+    },
+    {
+      "id": "ap5qGI9q",
+      "fromSceneId": "YY-ZJ0Ua",
+      "toSceneId": "HN5_1hLu",
+      "hotspot": {
+        "x": 0.7373529149581031,
+        "y": 0.06107637040979244,
+        "w": 0.22375497712010461,
+        "h": 0.9046101649813731
+      },
+      "transitionPath": null,
+      "motionPrompt": ""
+    },
+    {
+      "id": "MknRb7sr",
+      "fromSceneId": "Q51E8cUO",
+      "toSceneId": "HN5_1hLu",
+      "hotspot": {
+        "x": 0.30170073974956474,
+        "y": 0.13352182011708355,
+        "w": 0.35410663645832546,
+        "h": 0.7319119212346993
+      },
+      "transitionPath": null,
+      "motionPrompt": "the wizard kicks his sticks and throws the other character into the voide and then celebrates. "
+    },
+    {
+      "id": "svpS30VG",
+      "fromSceneId": "Q51E8cUO",
+      "toSceneId": "ZglA6w3L",
+      "hotspot": {
+        "x": 0.35,
+        "y": 0.35,
+        "w": 0.3,
+        "h": 0.3
+      },
+      "transitionPath": "assets/transitions/svpS30VG.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "multiverse transition into game mode"
+    },
+    {
+      "id": "bssfaW0S",
+      "fromSceneId": "ExlnYtON",
+      "toSceneId": "HN5_1hLu",
+      "hotspot": {
+        "x": 0.40294244369168597,
+        "y": 0.02970995210218201,
+        "w": 0.1905791287811256,
+        "h": 0.3426623203831825
+      },
+      "transitionPath": "assets/transitions/bssfaW0S.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "there is a massive punch and it reveals to be a game arena."
+    },
+    {
+      "id": "MQ_YenzM",
+      "fromSceneId": "YY-ZJ0Ua",
+      "toSceneId": "Q51E8cUO",
+      "hotspot": {
+        "x": 0.10468666428953467,
+        "y": 0.593380787653007,
+        "w": 0.3824582516194212,
+        "h": 0.31934539648749327
+      },
+      "transitionPath": null,
+      "transitionModel": "kling-1.6-pro",
+      "motionPrompt": "there is a glitch animation and the character transform into the other. "
+    },
+    {
+      "id": "lh-2d77W",
+      "fromSceneId": "HN5_1hLu",
+      "toSceneId": "Q51E8cUO",
+      "hotspot": {
+        "x": 0.1628298270636477,
+        "y": 0.14505721128259713,
+        "w": 0.4540990669756938,
+        "h": 0.8377727514635445
+      },
+      "transitionPath": "assets/transitions/lh-2d77W.mp4",
+      "transitionModel": "kling-1.6-pro",
+      "motionPrompt": "the wizard does an ultra brutal fatality that demolishes not just the other one but the arena itself"
+    }
+  ]
 }

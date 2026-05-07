@@ -2,7 +2,7 @@
 import { useReducer, useMemo, useEffect, useState, useRef, useCallback } from "react"
 import type { Blueprint, Connection } from "@/lib/domain/types"
 import { createPlayerState, navigate, transitionEnded, restart, type PlayerState } from "./stateMachine"
-import { outgoingAssets } from "./preload"
+import { outgoingAssets, allWarmupAssets, preloadOne } from "./preload"
 
 export type PlayerProps = {
   blueprint: Blueprint
@@ -16,7 +16,7 @@ type Action =
   | { kind: "transition-end" }
   | { kind: "restart" }
 
-const IDLE_MS = 2000
+const IDLE_MS = 3200
 
 export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
   const showHotspots =
@@ -32,6 +32,35 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
     blueprint,
     createPlayerState,
   )
+
+  // Warmup: preload every reachable asset before showing the player. This
+  // makes the first scene + every navigation feel instant. We show a loader
+  // with progress until done; a per-asset timeout prevents one slow asset
+  // from hanging everything.
+  const [warmedUp, setWarmedUp] = useState(false)
+  const [warmupProgress, setWarmupProgress] = useState({ loaded: 0, total: 0 })
+  useEffect(() => {
+    let cancelled = false
+    const urls = allWarmupAssets(blueprint, resolveAsset)
+    setWarmupProgress({ loaded: 0, total: urls.length })
+    if (urls.length === 0) {
+      setWarmedUp(true)
+      return
+    }
+    let count = 0
+    Promise.all(
+      urls.map((url) =>
+        preloadOne(url).then(() => {
+          if (cancelled) return
+          count += 1
+          setWarmupProgress((p) => ({ ...p, loaded: count }))
+        }),
+      ),
+    ).then(() => {
+      if (!cancelled) setWarmedUp(true)
+    })
+    return () => { cancelled = true }
+  }, [blueprint, resolveAsset])
 
   // Auto-hide chrome on idle.
   const [chromeVisible, setChromeVisible] = useState(true)
@@ -64,12 +93,19 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
     return () => window.removeEventListener("keydown", onKey)
   }, [requestFullscreen])
 
+  // Surface chrome briefly each scene change so the title chip cycles.
+  useEffect(() => { showChrome() }, [state.currentSceneId, showChrome])
+
   const scene = blueprint.scenes.find((s) => s.id === state.currentSceneId)
   const outgoing = useMemo(
     () => blueprint.connections.filter((c) => c.fromSceneId === state.currentSceneId),
     [blueprint, state.currentSceneId],
   )
   if (!scene) return <div style={{ color: "#fff", padding: 24 }}>scene missing</div>
+
+  if (!warmedUp) {
+    return <WarmupScreen loaded={warmupProgress.loaded} total={warmupProgress.total} />
+  }
 
   const preloadUrls = outgoingAssets(blueprint, state.currentSceneId, resolveAsset)
   const aspect = blueprint.ratio === "1:1" ? "1 / 1" : blueprint.ratio === "4:3" ? "4 / 3" : "16 / 9"
@@ -114,38 +150,52 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
             placeItems: "center",
           }}
         >
-          <div style={{ position: "relative", aspectRatio: aspect, maxHeight: "100%", maxWidth: "100%", width: "auto", height: "auto" }}>
-            {state.phase === "scene" && scene.loopPath && (
-              // eslint-disable-next-line jsx-a11y/media-has-caption
-              <video
-                src={resolveAsset(scene.loopPath)}
-                autoPlay
-                muted
-                loop
-                playsInline
-                style={mediaStyle}
-              />
-            )}
-            {state.phase === "scene" && !scene.loopPath && scene.stillPath && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={resolveAsset(scene.stillPath)} alt={scene.title} style={mediaStyle} draggable={false} />
-            )}
-            {state.phase === "transition" && activeTransition?.transitionPath && (
-              // eslint-disable-next-line jsx-a11y/media-has-caption
-              <video
-                src={resolveAsset(activeTransition.transitionPath)}
-                autoPlay
-                muted
-                playsInline
-                onEnded={() => dispatch({ kind: "transition-end" })}
-                style={mediaStyle}
-              />
-            )}
+          <div style={{ position: "relative", aspectRatio: aspect, maxHeight: "100%", maxWidth: "100%", width: "auto", height: "auto", overflow: "hidden" }}>
+            <div
+              key={`frame-${state.phase}-${state.currentSceneId}-${state.activeConnectionId ?? ""}`}
+              className="ff-scene-frame"
+            >
+              {state.phase === "scene" && scene.loopPath && (
+                // eslint-disable-next-line jsx-a11y/media-has-caption
+                <video
+                  src={resolveAsset(scene.loopPath)}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  style={mediaStyle}
+                />
+              )}
+              {state.phase === "scene" && !scene.loopPath && scene.stillPath && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={resolveAsset(scene.stillPath)} alt={scene.title} style={mediaStyle} draggable={false} />
+              )}
+              {state.phase === "transition" && activeTransition?.transitionPath && (
+                // eslint-disable-next-line jsx-a11y/media-has-caption
+                <video
+                  src={resolveAsset(activeTransition.transitionPath)}
+                  autoPlay
+                  muted
+                  playsInline
+                  onEnded={() => dispatch({ kind: "transition-end" })}
+                  style={mediaStyle}
+                />
+              )}
+            </div>
 
-            {/* Subtle vignette for cinematic depth. */}
+            {/* Cinematic vignette: stronger at the edges, soft in the middle. */}
             <div style={{
               position: "absolute", inset: 0, pointerEvents: "none",
-              background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%)",
+              background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,0.35) 78%, rgba(0,0,0,0.7) 100%)",
+            }} />
+            {/* Top + bottom soft fades — gentle cinema framing without forced mattes. */}
+            <div style={{
+              position: "absolute", left: 0, right: 0, top: 0, height: "12%", pointerEvents: "none",
+              background: "linear-gradient(to bottom, rgba(0,0,0,0.45), rgba(0,0,0,0))",
+            }} />
+            <div style={{
+              position: "absolute", left: 0, right: 0, bottom: 0, height: "16%", pointerEvents: "none",
+              background: "linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0))",
             }} />
 
             {/* Hotspots — invisible by default, soft outline on hover. */}
@@ -252,24 +302,27 @@ export function Player({ blueprint, resolveAsset, exitHref }: PlayerProps) {
           )}
         </div>
 
-        {/* Bottom-center scene title chip — fades during transition. */}
+        {/* Bottom-center scene title — runs a per-scene fade cycle. */}
         {!isTransitioning && scene.title && (
           <div
+            key={`title-${scene.id}`}
+            className="ff-title-cycle"
             style={{
               position: "absolute",
-              bottom: 20,
+              bottom: 28,
               left: "50%",
-              transform: "translateX(-50%)",
-              padding: "4px 10px",
+              transform: "translate(-50%, 0)",
+              padding: "5px 12px",
               fontSize: 10,
-              letterSpacing: "0.16em",
+              letterSpacing: "0.18em",
               textTransform: "uppercase",
-              color: "rgba(255,255,255,0.55)",
-              background: "rgba(0,0,0,0.35)",
+              color: "rgba(255,255,255,0.7)",
+              background: "rgba(0,0,0,0.42)",
               border: "1px solid rgba(255,255,255,0.06)",
               borderRadius: 2,
-              opacity: chromeVisible ? 1 : 0,
-              transition: "opacity 250ms ease",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+              pointerEvents: "none",
             }}
           >
             {scene.title}
@@ -303,6 +356,50 @@ const minimalButtonStyle: React.CSSProperties = {
   WebkitBackdropFilter: "blur(6px)",
   transition: "background 120ms ease, border-color 120ms ease",
   padding: 0,
+}
+
+function WarmupScreen({ loaded, total }: { loaded: number; total: number }) {
+  const pct = total === 0 ? 100 : Math.round((loaded / total) * 100)
+  return (
+    <div style={{
+      position: "fixed",
+      inset: 0,
+      background: "#000",
+      zIndex: 1000,
+      display: "grid",
+      placeItems: "center",
+      fontFamily: "'Commit Mono', ui-monospace, monospace",
+      color: "rgba(255,255,255,0.7)",
+    }}>
+      <div style={{ display: "grid", gap: 14, placeItems: "center", minWidth: 280 }}>
+        <div style={{
+          fontSize: 10,
+          letterSpacing: "0.24em",
+          textTransform: "uppercase",
+          color: "rgba(255,255,255,0.45)",
+        }}>
+          preparing experience
+        </div>
+        <div style={{
+          width: 260,
+          height: 2,
+          background: "rgba(255,255,255,0.08)",
+          borderRadius: 1,
+          overflow: "hidden",
+        }}>
+          <div style={{
+            width: `${pct}%`,
+            height: "100%",
+            background: "var(--cine-red)",
+            transition: "width 200ms ease",
+          }} />
+        </div>
+        <div style={{ fontSize: 10, color: "rgba(255,255,255,0.4)" }}>
+          {loaded} / {total} {total === 1 ? "asset" : "assets"}
+        </div>
+      </div>
+    </div>
+  )
 }
 
 function IconButton({ title, onClick, children }: { title: string; onClick: () => void; children: React.ReactNode }) {

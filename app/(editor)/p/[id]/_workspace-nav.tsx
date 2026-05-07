@@ -32,7 +32,7 @@ export function WorkspaceNav({ id, title, ratio }: { id: string; title: string; 
       <nav style={{ marginLeft: "auto", display: "flex", gap: 4, alignItems: "center" }}>
         <NavTab href={`/p/${id}/story`} active={!!tab("story")}>story</NavTab>
         <NavTab href={`/p/${id}/moodboard`} active={!!tab("moodboard")}>moodboard</NavTab>
-        <NavTab href={`/p/${id}/play`} active={!!tab("play")}>play</NavTab>
+        <PlayTab href={`/p/${id}/play`} active={!!tab("play")} />
         <button onClick={handleExport} className="ff-button" style={{ marginLeft: 12 }}>export</button>
       </nav>
     </header>
@@ -54,6 +54,38 @@ function NavTab({ href, active, children }: { href: string; active: boolean; chi
       }}
     >
       {children}
+    </Link>
+  )
+}
+
+function PlayTab({ href, active }: { href: string; active: boolean }) {
+  return (
+    <Link
+      href={href}
+      className="ff-play-tab"
+      data-active={active}
+      style={{
+        marginLeft: 4,
+        padding: "5px 12px 5px 10px",
+        borderRadius: 4,
+        fontSize: 12,
+        fontWeight: 700,
+        letterSpacing: "0.04em",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 7,
+        background: active ? "var(--cine-red)" : "var(--cine-red-bg)",
+        color: active ? "#fff" : "var(--cine-red)",
+        border: "1px solid",
+        borderColor: active ? "var(--cine-red)" : "var(--cine-red-dim)",
+        boxShadow: active ? "0 0 0 3px rgba(224,65,58,0.18)" : "none",
+        transition: "background 120ms ease, border-color 120ms ease, box-shadow 120ms ease",
+      }}
+    >
+      <svg width="9" height="10" viewBox="0 0 9 10" aria-hidden style={{ display: "block", flexShrink: 0 }}>
+        <path d="M0 0 L9 5 L0 10 Z" fill="currentColor" />
+      </svg>
+      play
     </Link>
   )
 }
