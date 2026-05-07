@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "ifold-bx068o",
+  "title": "ifold",
+  "ratio": "4:3",
+  "startSceneId": "wFH89jIE",
+  "scenes": [
+    {
+      "id": "wFH89jIE",
+      "title": "Untitled",
+      "position": {
+        "x": -229.79932690448476,
+        "y": -56.581999547021034
+      },
+      "prompt": "a beautiful mockup of the foldable iphone, no hands, very apple style. ",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [
+        "Iiruqp_s"
+      ],
+      "sceneRefIds": [],
+      "stillPath": "assets/scenes/wFH89jIE/rev/BR_36lHV.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "BR_36lHV",
+          "kind": "generate",
+          "prompt": "a beautiful mockup of the foldable iphone, no hands, very apple style. ",
+          "resultPath": "assets/scenes/wFH89jIE/rev/BR_36lHV.png",
+          "createdAt": "2026-05-07T13:01:31.639Z"
+        }
+      ]
+    },
+    {
+      "id": "QZYcbXP5",
+      "title": "the iphone fold on",
+      "position": {
+        "x": 155.16546987237663,
+        "y": 20.974283217910013
+      },
+      "prompt": "the iphone fold on apples landing page",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [],
+      "sceneRefIds": [
+        "wFH89jIE"
+      ],
+      "stillPath": "assets/scenes/QZYcbXP5/rev/lJCDvmjp.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "lJCDvmjp",
+          "kind": "generate",
+          "prompt": "the iphone fold on apples landing page",
+          "resultPath": "assets/scenes/QZYcbXP5/rev/lJCDvmjp.png",
+          "createdAt": "2026-05-07T13:05:43.036Z"
+        }
+      ]
+    },
+    {
+      "id": "BJnvvbJK",
+      "title": "Untitled",
+      "position": {
+        "x": -8.505061161204623,
+        "y": 342.32019448582366
+      },
+      "prompt": "",
+      "modelChoice": "nano-banana",
+      "refIds": [],
+      "sceneRefIds": [],
+      "stillPath": null,
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": []
+    }
+  ],
+  "connections": [
+    {
+      "id": "jLdvzn1e",
+      "fromSceneId": "wFH89jIE",
+      "toSceneId": "QZYcbXP5",
+      "hotspot": {
+        "x": 0.35,
+        "y": 0.35,
+        "w": 0.3,
+        "h": 0.3
+      },
+      "transitionPath": null,
+      "motionPrompt": "",
+      "labelOffset": {
+        "x": 0,
+        "y": 0
+      }
+    }
+  ]
+}

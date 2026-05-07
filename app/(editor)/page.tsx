@@ -73,6 +73,33 @@ export default function ProjectsLanding() {
           </li>
         ))}
       </ul>
+
+      <footer
+        style={{
+          marginTop: 64,
+          paddingTop: 16,
+          borderTop: "1px solid var(--line-soft)",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          fontSize: 10,
+          letterSpacing: "0.12em",
+          textTransform: "uppercase",
+          color: "var(--text-faded)",
+        }}
+      >
+        <span>focal-first</span>
+        <span>
+          made with{" "}
+          <span style={{ color: "var(--cine-red)", letterSpacing: "0.04em", fontStyle: "italic", textTransform: "none" }}>
+            Claude
+          </span>{" "}
+          by{" "}
+          <span style={{ color: "var(--text-muted)", letterSpacing: "0.04em", textTransform: "none" }}>
+            Ramon Marc
+          </span>
+        </span>
+      </footer>
     </main>
   )
 }
