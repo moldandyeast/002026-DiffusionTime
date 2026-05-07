@@ -9,18 +9,20 @@
       "id": "swgpuR5s",
       "title": "Untitled",
       "position": {
-        "x": -274.68260281366076,
-        "y": -39.899245296413376
+        "x": -116.32888604051426,
+        "y": 54.43913916418456
       },
       "prompt": "upscaled version of the image\n",
       "modelChoice": "flux-2-pro-edit",
       "refIds": [
         "VoZBRy9z"
       ],
-      "sceneRefIds": [],
+      "sceneRefIds": [
+        "zyeTsVnC"
+      ],
       "stillPath": "assets/scenes/swgpuR5s/rev/s9PnVYc_.png",
-      "loopPath": "assets/scenes/swgpuR5s/loop.mp4",
-      "loopModel": "seedance-pro",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
       "loopPrompt": "",
       "history": [
         {
@@ -36,8 +38,8 @@
       "id": "dAK4y9t-",
       "title": "the snake is looking",
       "position": {
-        "x": 267.45060771214514,
-        "y": 62.61118978891861
+        "x": 358.2873844149173,
+        "y": 136.93218890936856
       },
       "prompt": "the snake is looking at you directly",
       "modelChoice": "flux-2-pro-edit",
@@ -73,9 +75,9 @@
         "dAK4y9t-"
       ],
       "stillPath": "assets/scenes/N3NzI9W1/rev/EDqguMNO.png",
-      "loopPath": null,
+      "loopPath": "assets/scenes/N3NzI9W1/loop.mp4",
       "loopModel": "pixverse-4.5",
-      "loopPrompt": "",
+      "loopPrompt": "rough waves",
       "history": [
         {
           "id": "EDqguMNO",
@@ -90,8 +92,8 @@
       "id": "5QroiFFB",
       "title": "we zoom closer to",
       "position": {
-        "x": 579.114945209868,
-        "y": -158.5988240894875
+        "x": 643.9983571404194,
+        "y": -70.12144418418993
       },
       "prompt": "we zoom closer to the snake and we realize on the left bottom in the middle of the waves is an island with a light house the fire of the lame is the only colored thing",
       "modelChoice": "flux-2-pro-edit",
@@ -144,9 +146,9 @@
         "0w_cMrQJ"
       ],
       "stillPath": "assets/scenes/yN1spPJK/rev/jqdF6x6U.png",
-      "loopPath": null,
+      "loopPath": "assets/scenes/yN1spPJK/loop.mp4",
       "loopModel": "pixverse-4.5",
-      "loopPrompt": "",
+      "loopPrompt": "laying the saxophone\n",
       "history": [
         {
           "id": "jqdF6x6U",
@@ -161,8 +163,8 @@
       "id": "0w_cMrQJ",
       "title": "a massive wave rolles",
       "position": {
-        "x": 990.2208520726105,
-        "y": 98.51785802832445
+        "x": 989.0313002962085,
+        "y": 138.96261842599182
       },
       "prompt": "a massive wave rolles towards the lighthouse now standing in the middle of the frame",
       "modelChoice": "flux-2-pro-edit",
@@ -223,14 +225,15 @@
       "id": "zyeTsVnC",
       "title": "just the night sky,",
       "position": {
-        "x": 313.1035238509861,
-        "y": -334.52351235459844
+        "x": 109.01570086943303,
+        "y": -380.5317499053532
       },
       "prompt": "just the night sky, the stars form a loose ressemblace of a sky dragon / snake.",
       "modelChoice": "flux-2-pro-edit",
       "refIds": [],
       "sceneRefIds": [
-        "yN1spPJK"
+        "yN1spPJK",
+        "XinU-IzN"
       ],
       "stillPath": "assets/scenes/zyeTsVnC/rev/gqh45m-9.png",
       "loopPath": null,
@@ -250,8 +253,8 @@
       "id": "XinU-IzN",
       "title": "close up of the",
       "position": {
-        "x": 54.37071122843099,
-        "y": 340.42265799369375
+        "x": 168.9244637877285,
+        "y": 433.0764284460667
       },
       "prompt": "close up of the viking in position to throw his spear towards the dragon blurry in the background",
       "modelChoice": "flux-2-pro-edit",
@@ -259,11 +262,19 @@
       "sceneRefIds": [
         "N3NzI9W1"
       ],
-      "stillPath": null,
+      "stillPath": "assets/scenes/XinU-IzN/rev/mUR1wlc3.png",
       "loopPath": null,
       "loopModel": "pixverse-4.5",
-      "loopPrompt": "",
-      "history": []
+      "loopPrompt": "the fire flciers",
+      "history": [
+        {
+          "id": "mUR1wlc3",
+          "kind": "generate",
+          "prompt": "close up of the viking in position to throw his spear towards the dragon blurry in the background",
+          "resultPath": "assets/scenes/XinU-IzN/rev/mUR1wlc3.png",
+          "createdAt": "2026-05-07T13:36:06.857Z"
+        }
+      ]
     }
   ],
   "connections": [
@@ -277,8 +288,9 @@
         "w": 0.3,
         "h": 0.3
       },
-      "transitionPath": null,
-      "motionPrompt": "",
+      "transitionPath": "assets/transitions/gTnnTIB5.mp4",
+      "transitionModel": "kling-1.6-pro",
+      "motionPrompt": "the snake turns his head during a stormy night, waves are crushing everywhere",
       "labelOffset": {
         "x": -0.13367385252865915,
         "y": 0
@@ -312,7 +324,7 @@
         "h": 0.3
       },
       "transitionPath": null,
-      "motionPrompt": " z",
+      "motionPrompt": "",
       "labelOffset": {
         "x": 0,
         "y": 0
@@ -429,6 +441,40 @@
         "y": 0.35,
         "w": 0.3,
         "h": 0.3
+      },
+      "transitionPath": null,
+      "motionPrompt": "",
+      "labelOffset": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "P2Zw5Bw7",
+      "fromSceneId": "zyeTsVnC",
+      "toSceneId": "swgpuR5s",
+      "hotspot": {
+        "x": 0.1398624065289057,
+        "y": 0.10310702681295734,
+        "w": 0.5745004824314546,
+        "h": 0.6264502308668533
+      },
+      "transitionPath": null,
+      "motionPrompt": "",
+      "labelOffset": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "mhgH1niW",
+      "fromSceneId": "XinU-IzN",
+      "toSceneId": "zyeTsVnC",
+      "hotspot": {
+        "x": 0.3250557811369301,
+        "y": 0.09159968677713473,
+        "w": 0.6299599983918952,
+        "h": 0.7523649226393527
       },
       "transitionPath": null,
       "motionPrompt": "",
