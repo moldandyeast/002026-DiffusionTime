@@ -35,13 +35,23 @@
         "x": 19.380899521542716,
         "y": -45.35014889125136
       },
-      "prompt": "",
+      "prompt": "the people jump into the water and start swimming towards the boat. ",
       "modelChoice": "nano-banana",
       "refIds": [],
-      "sceneRefIds": [],
-      "stillPath": null,
+      "sceneRefIds": [
+        "0CNYnWWh"
+      ],
+      "stillPath": "assets/scenes/CwQ9ncpi/rev/0JvnPNlG.png",
       "loopPath": null,
-      "history": []
+      "history": [
+        {
+          "id": "0JvnPNlG",
+          "kind": "generate",
+          "prompt": "the people jump into the water and start swimming towards the boat. ",
+          "resultPath": "assets/scenes/CwQ9ncpi/rev/0JvnPNlG.png",
+          "createdAt": "2026-05-07T07:52:02.724Z"
+        }
+      ]
     },
     {
       "id": "hfuDSnn4",

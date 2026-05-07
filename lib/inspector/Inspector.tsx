@@ -68,11 +68,22 @@ export function Inspector({
         onChange={(e) => onChange({ ...scene, modelChoice: e.target.value as Scene["modelChoice"] })}
         style={{ width: "100%", padding: 6, marginTop: 8 }}
       >
-        <option value="nano-banana">nano-banana</option>
-        <option value="gpt-image-2">gpt-image-2</option>
-        <option value="flux-pro">flux-pro</option>
-        <option value="flux-ultra">flux-ultra</option>
+        <option value="nano-banana">nano-banana (refs)</option>
+        <option value="gpt-image-2">gpt-image-2 (no refs)</option>
+        <option value="flux-pro">flux-pro (no refs)</option>
+        <option value="flux-ultra">flux-ultra (no refs)</option>
       </select>
+      {(scene.refIds.length > 0 || scene.sceneRefIds.length > 0) && scene.modelChoice !== "nano-banana" && (
+        <div style={{ marginTop: 6, padding: 6, background: "#fff3cd", border: "1px solid #ffeeba", borderRadius: 4, fontSize: 11, color: "#664d03", display: "flex", gap: 6, alignItems: "center" }}>
+          <span style={{ flex: 1 }}>{scene.modelChoice} ignores reference images. Switch to nano-banana to use them.</span>
+          <button
+            onClick={() => onChange({ ...scene, modelChoice: "nano-banana" })}
+            style={{ padding: "2px 8px", fontSize: 11 }}
+          >
+            switch
+          </button>
+        </div>
+      )}
 
       <div style={{ fontSize: 11, opacity: 0.7, marginTop: 10 }}>moodboard refs</div>
       <RefChips
