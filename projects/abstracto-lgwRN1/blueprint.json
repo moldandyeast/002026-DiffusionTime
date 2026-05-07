@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "abstracto-lgwRN1",
+  "title": "abstracto",
+  "ratio": "16:9",
+  "startSceneId": "DNJVqKPu",
+  "scenes": [
+    {
+      "id": "DNJVqKPu",
+      "title": "Untitled",
+      "position": {
+        "x": -230.9830783013297,
+        "y": -109.99426503609966
+      },
+      "prompt": "the small character is not yet in the frame",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [
+        "GzSeVvnb"
+      ],
+      "sceneRefIds": [],
+      "stillPath": "assets/scenes/DNJVqKPu/rev/tU74KR3F.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "tU74KR3F",
+          "kind": "generate",
+          "prompt": "the small character is not yet in the frame",
+          "resultPath": "assets/scenes/DNJVqKPu/rev/tU74KR3F.png",
+          "createdAt": "2026-05-07T10:22:11.536Z"
+        }
+      ]
+    },
+    {
+      "id": "-xbpp83q",
+      "title": "Untitled",
+      "position": {
+        "x": 102.72117322008341,
+        "y": -23.12861713172557
+      },
+      "prompt": "the small character from the robot appears at the bottom of the stairs",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [
+        "GzSeVvnb"
+      ],
+      "sceneRefIds": [
+        "DNJVqKPu"
+      ],
+      "stillPath": "assets/scenes/-xbpp83q/rev/b5-zuOex.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "b5-zuOex",
+          "kind": "generate",
+          "prompt": "the small character from the robot appears at the bottom of the stairs",
+          "resultPath": "assets/scenes/-xbpp83q/rev/b5-zuOex.png",
+          "createdAt": "2026-05-07T10:26:22.085Z"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "joQo1dUb",
+      "fromSceneId": "DNJVqKPu",
+      "toSceneId": "-xbpp83q",
+      "hotspot": {
+        "x": 0.32718993284602127,
+        "y": 0.6115486961149548,
+        "w": 0.29361665775242174,
+        "h": 0.35874135178286326
+      },
+      "transitionPath": null,
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "both characters appear. the one the stairs is moving more like a fluid (enters from the left), the boy walks in from the right corner. "
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "worldBible": "",
+  "worldBiblePosition": {
+    "x": 0,
+    "y": 0
+  },
+  "images": [
+    {
+      "id": "GzSeVvnb",
+      "position": {
+        "x": -30,
+        "y": 18
+      },
+      "source": "uploaded",
+      "path": "assets/moodboard/GzSeVvnb.png"
+    }
+  ]
+}

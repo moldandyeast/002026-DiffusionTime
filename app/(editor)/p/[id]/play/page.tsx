@@ -14,6 +14,6 @@ export default function PlayPage({ params }: { params: { id: string } }) {
     [params.id],
   )
 
-  if (!bp) return <div>Loading…</div>
-  return <Player blueprint={bp} resolveAsset={resolveAsset} />
+  if (!bp) return <div style={{ padding: 24, color: "var(--text-muted)" }}>loading…</div>
+  return <Player blueprint={bp} resolveAsset={resolveAsset} exitHref={`/p/${params.id}/story`} />
 }

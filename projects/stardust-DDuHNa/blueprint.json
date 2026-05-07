@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "id": "stardust-DDuHNa",
+  "title": "stardust",
+  "ratio": "16:9",
+  "startSceneId": "lfIpPGNr",
+  "scenes": [
+    {
+      "id": "lfIpPGNr",
+      "title": "Untitled",
+      "position": {
+        "x": -782.9834611341231,
+        "y": -185.62237308345786
+      },
+      "prompt": "exactly this scene but the boy just looks towards the robots",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [
+        "zR4RCqE5"
+      ],
+      "sceneRefIds": [
+        "x_ZttNFR"
+      ],
+      "stillPath": "assets/scenes/lfIpPGNr/rev/bGF2LU2C.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "KWyzEeB6",
+          "kind": "generate",
+          "prompt": "exactly this scene but the boy just looks towards the robots",
+          "resultPath": "assets/scenes/lfIpPGNr/rev/KWyzEeB6.png",
+          "createdAt": "2026-05-07T09:50:51.751Z"
+        },
+        {
+          "id": "bGF2LU2C",
+          "kind": "generate",
+          "prompt": "exactly this scene but the boy just looks towards the robots",
+          "resultPath": "assets/scenes/lfIpPGNr/rev/bGF2LU2C.png",
+          "createdAt": "2026-05-07T09:55:36.414Z"
+        }
+      ]
+    },
+    {
+      "id": "2W2E0va_",
+      "title": "Untitled",
+      "position": {
+        "x": -310.03491294787756,
+        "y": 160.08810564330642
+      },
+      "prompt": "the kid stands on the robot on the right, the robot reaches out with his hand ",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [],
+      "sceneRefIds": [
+        "lfIpPGNr"
+      ],
+      "stillPath": "assets/scenes/2W2E0va_/rev/__B1dPVf.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "__B1dPVf",
+          "kind": "generate",
+          "prompt": "the kid stands on the robot on the right, the robot reaches out with his hand ",
+          "resultPath": "assets/scenes/2W2E0va_/rev/__B1dPVf.png",
+          "createdAt": "2026-05-07T09:56:57.668Z"
+        }
+      ]
+    },
+    {
+      "id": "odlvUFRe",
+      "title": "Untitled",
+      "position": {
+        "x": -144.69792752997716,
+        "y": -448.06385237356164
+      },
+      "prompt": "the robot runs away",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [],
+      "sceneRefIds": [
+        "lfIpPGNr",
+        "2W2E0va_"
+      ],
+      "stillPath": "assets/scenes/odlvUFRe/rev/d8paChtq.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "d8paChtq",
+          "kind": "generate",
+          "prompt": "the robot runs away",
+          "resultPath": "assets/scenes/odlvUFRe/rev/d8paChtq.png",
+          "createdAt": "2026-05-07T10:00:52.529Z"
+        }
+      ]
+    },
+    {
+      "id": "x_ZttNFR",
+      "title": "Untitled",
+      "position": {
+        "x": -66.93082149490691,
+        "y": -87.94901807545172
+      },
+      "prompt": "this scene but no boy or robots. \n",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [],
+      "sceneRefIds": [
+        "lfIpPGNr",
+        "odlvUFRe"
+      ],
+      "stillPath": "assets/scenes/x_ZttNFR/rev/AQEFkuMJ.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "AQEFkuMJ",
+          "kind": "generate",
+          "prompt": "this scene but no boy or robots. \n",
+          "resultPath": "assets/scenes/x_ZttNFR/rev/AQEFkuMJ.png",
+          "createdAt": "2026-05-07T10:06:44.663Z"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "yJnt-kFE",
+      "fromSceneId": "lfIpPGNr",
+      "toSceneId": "2W2E0va_",
+      "hotspot": {
+        "x": 0.6332538956142321,
+        "y": 0.183253603315669,
+        "w": 0.24482071827815866,
+        "h": 0.6844959482029817
+      },
+      "transitionPath": "assets/transitions/yJnt-kFE.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "the robot reaches out with his hand and the boy jumps on it. "
+    },
+    {
+      "id": "GXT5sarJ",
+      "fromSceneId": "lfIpPGNr",
+      "toSceneId": "odlvUFRe",
+      "hotspot": {
+        "x": 0.17091197955342186,
+        "y": 0.1544683176278945,
+        "w": 0.27103804375982177,
+        "h": 0.7082293750128874
+      },
+      "transitionPath": "assets/transitions/GXT5sarJ.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "the boy waves at the robot on the left, but the robot starts running towards the boy."
+    },
+    {
+      "id": "R_b2pUCT",
+      "fromSceneId": "odlvUFRe",
+      "toSceneId": "x_ZttNFR",
+      "hotspot": {
+        "x": 0.6312679526366991,
+        "y": 0.5270996144091387,
+        "w": 0.28948428802505166,
+        "h": 0.4329907004556983
+      },
+      "transitionPath": "assets/transitions/R_b2pUCT.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "everyone and everything starts to run away"
+    },
+    {
+      "id": "5F1-POcE",
+      "fromSceneId": "2W2E0va_",
+      "toSceneId": "odlvUFRe",
+      "hotspot": {
+        "x": 0.19964771098485504,
+        "y": 0.1036919809472751,
+        "w": 0.2710697037203331,
+        "h": 0.7831515351465039
+      },
+      "transitionPath": "assets/transitions/5F1-POcE.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "the boy jumps toward the left robot but then it starts to run after him. "
+    },
+    {
+      "id": "q4c-SPru",
+      "fromSceneId": "x_ZttNFR",
+      "toSceneId": "lfIpPGNr",
+      "hotspot": {
+        "x": 0.20402542007011243,
+        "y": 0.3372270449718539,
+        "w": 0.5553761491126576,
+        "h": 0.5603284739262222
+      },
+      "transitionPath": "assets/transitions/q4c-SPru.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "everyone walks in"
+    }
+  ]
+}

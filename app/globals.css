@@ -164,3 +164,8 @@ a:hover { color: var(--accent-blue); }
   0%, 100% { box-shadow: 0 0 0 0 rgba(110, 168, 255, 0.55); }
   50%      { box-shadow: 0 0 0 6px rgba(110, 168, 255, 0); }
 }
+
+@keyframes ff-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}

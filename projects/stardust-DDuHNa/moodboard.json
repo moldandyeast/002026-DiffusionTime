@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "worldBible": "",
+  "worldBiblePosition": {
+    "x": 0,
+    "y": 0
+  },
+  "images": [
+    {
+      "id": "zR4RCqE5",
+      "position": {
+        "x": -155,
+        "y": -58.5
+      },
+      "source": "uploaded",
+      "path": "assets/moodboard/zR4RCqE5.png"
+    }
+  ]
+}

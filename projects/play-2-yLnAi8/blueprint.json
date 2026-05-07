@@ -9,8 +9,8 @@
       "id": "2WC7l4EP",
       "title": "Start",
       "position": {
-        "x": -179.5,
-        "y": 45
+        "x": -24.64537299507731,
+        "y": 42.05972227205845
       },
       "prompt": "an empty desert landscape ",
       "modelChoice": "nano-banana",
@@ -45,8 +45,8 @@
       "id": "PhqEydlz",
       "title": "Untitled",
       "position": {
-        "x": 318.9391292089781,
-        "y": 132.69370132028635
+        "x": 307.1780182972118,
+        "y": 33.70435114625349
       },
       "prompt": "zoom into the mountain. ",
       "modelChoice": "nano-banana",
@@ -71,8 +71,8 @@
       "id": "fUgZKENt",
       "title": "Untitled",
       "position": {
-        "x": -318.55227903479226,
-        "y": 366.8987097990731
+        "x": -218.58283628477892,
+        "y": 110.11445489217596
       },
       "prompt": "an empty deserted landscape, far away is a range of mountsins",
       "modelChoice": "flux-2-pro-edit",
@@ -99,8 +99,8 @@
       "id": "bPrxegx0",
       "title": "Untitled",
       "position": {
-        "x": 300.3625634280193,
-        "y": 387.93935481746297
+        "x": 281.7408044843894,
+        "y": 241.905560996365
       },
       "prompt": "from the left an uncanny alien hetrapod bird siloutte appears",
       "modelChoice": "flux-2-pro-edit",
