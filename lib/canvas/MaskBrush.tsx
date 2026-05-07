@@ -1,0 +1,77 @@
+"use client"
+import { useRef, useState, useEffect } from "react"
+
+export function MaskBrush({
+  imageUrl,
+  onConfirm,
+  onCancel,
+}: {
+  imageUrl: string
+  onConfirm: (input: { prompt: string; maskBase64: string }) => void
+  onCancel: () => void
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [drawing, setDrawing] = useState(false)
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null)
+  const [prompt, setPrompt] = useState("")
+  const [brushSize, setBrushSize] = useState(40)
+
+  useEffect(() => {
+    const img = new Image()
+    img.crossOrigin = "anonymous"
+    img.onload = () => {
+      setSize({ w: img.naturalWidth, h: img.naturalHeight })
+      const c = canvasRef.current!
+      c.width = img.naturalWidth
+      c.height = img.naturalHeight
+      const ctx = c.getContext("2d")!
+      ctx.fillStyle = "#000" // black = preserve
+      ctx.fillRect(0, 0, c.width, c.height)
+    }
+    img.src = imageUrl
+  }, [imageUrl])
+
+  function paint(e: React.PointerEvent) {
+    if (!drawing || !canvasRef.current) return
+    const c = canvasRef.current
+    const r = c.getBoundingClientRect()
+    const x = ((e.clientX - r.left) / r.width) * c.width
+    const y = ((e.clientY - r.top) / r.height) * c.height
+    const ctx = c.getContext("2d")!
+    ctx.fillStyle = "#fff" // white = regen
+    ctx.beginPath()
+    ctx.arc(x, y, brushSize, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  function confirm() {
+    if (!canvasRef.current) return
+    const dataUrl = canvasRef.current.toDataURL("image/png")
+    onConfirm({ prompt, maskBase64: dataUrl })
+  }
+
+  return (
+    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", zIndex: 100, display: "grid", placeItems: "center" }}>
+      <div style={{ background: "#fff", padding: 12, borderRadius: 6, maxWidth: "90%", maxHeight: "90%", display: "grid", gap: 8 }}>
+        {size && (
+          <div style={{ position: "relative", maxWidth: "100%", maxHeight: "70vh" }}>
+            <img src={imageUrl} alt="" style={{ display: "block", maxWidth: "100%", maxHeight: "70vh" }} />
+            <canvas
+              ref={canvasRef}
+              onPointerDown={(e) => { setDrawing(true); paint(e) }}
+              onPointerMove={paint}
+              onPointerUp={() => setDrawing(false)}
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.5, mixBlendMode: "screen", touchAction: "none" }}
+            />
+          </div>
+        )}
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <label>brush <input type="range" min={5} max={120} value={brushSize} onChange={(e) => setBrushSize(Number(e.target.value))} /></label>
+          <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="What goes in the masked region?" style={{ flex: 1, padding: 6 }} />
+          <button onClick={onCancel}>Cancel</button>
+          <button onClick={confirm} disabled={!prompt.trim()}>Run mask edit</button>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -11,6 +11,7 @@ import { SceneNode } from "@/lib/canvas/SceneNode"
 import { ConnectionEdge } from "@/lib/canvas/ConnectionEdge"
 import { HotspotEditor } from "@/lib/canvas/HotspotEditor"
 import { Inspector } from "@/lib/inspector/Inspector"
+import { MaskBrush } from "@/lib/canvas/MaskBrush"
 
 const nodeTypes = { scene: SceneNode }
 const edgeTypes = { connection: ConnectionEdge }
@@ -19,6 +20,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
   const [bp, setBp] = useState<Blueprint | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [pendingConnection, setPendingConnection] = useState<RFConnection | null>(null)
+  const [maskingScene, setMaskingScene] = useState<Scene | null>(null)
 
   useEffect(() => {
     fetch(`/api/projects/${params.id}/blueprint`).then((r) => r.json()).then(setBp)
@@ -204,10 +206,26 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
               const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
               setBp(fresh)
             }}
-            onMaskEdit={() => alert("mask edit lands in next task")}
+            onMaskEdit={() => setMaskingScene(scene)}
           />
         )
       })()}
+      {maskingScene?.stillPath && (
+        <MaskBrush
+          imageUrl={resolveAsset(maskingScene.stillPath)}
+          onCancel={() => setMaskingScene(null)}
+          onConfirm={async ({ prompt, maskBase64 }) => {
+            await fetch("/api/render/edit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ kind: "mask", projectId: params.id, sceneId: maskingScene.id, prompt, maskBase64 }),
+            })
+            setMaskingScene(null)
+            const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
+            setBp(fresh)
+          }}
+        />
+      )}
     </div>
   )
 }
