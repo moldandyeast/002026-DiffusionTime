@@ -3,14 +3,14 @@
   "id": "play-2-yLnAi8",
   "title": "play 2",
   "ratio": "4:3",
-  "startSceneId": "2WC7l4EP",
+  "startSceneId": "PhqEydlz",
   "scenes": [
     {
       "id": "2WC7l4EP",
       "title": "Start",
       "position": {
-        "x": 100,
-        "y": 100
+        "x": -179.5,
+        "y": 45
       },
       "prompt": "an empty desert landscape ",
       "modelChoice": "nano-banana",
@@ -21,7 +21,7 @@
         "H4flPaBo"
       ],
       "sceneRefIds": [],
-      "stillPath": "assets/scenes/2WC7l4EP/rev/3JwPOaCl.png",
+      "stillPath": "assets/scenes/2WC7l4EP/rev/7cov7rjO.png",
       "loopPath": null,
       "loopModel": "pixverse-4.5",
       "history": [
@@ -31,9 +31,77 @@
           "prompt": "an empty desert landscape ",
           "resultPath": "assets/scenes/2WC7l4EP/rev/3JwPOaCl.png",
           "createdAt": "2026-05-07T08:16:27.657Z"
+        },
+        {
+          "id": "7cov7rjO",
+          "kind": "generate",
+          "prompt": "an empty desert landscape ",
+          "resultPath": "assets/scenes/2WC7l4EP/rev/7cov7rjO.png",
+          "createdAt": "2026-05-07T08:16:52.258Z"
         }
       ]
+    },
+    {
+      "id": "PhqEydlz",
+      "title": "Untitled",
+      "position": {
+        "x": 209.5,
+        "y": 117.5
+      },
+      "prompt": "zoom into the mountain. ",
+      "modelChoice": "nano-banana",
+      "refIds": [],
+      "sceneRefIds": [
+        "2WC7l4EP"
+      ],
+      "stillPath": "assets/scenes/PhqEydlz/rev/T0oVynyX.png",
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "T0oVynyX",
+          "kind": "generate",
+          "prompt": "zoom into the mountain. ",
+          "resultPath": "assets/scenes/PhqEydlz/rev/T0oVynyX.png",
+          "createdAt": "2026-05-07T08:21:11.586Z"
+        }
+      ]
+    },
+    {
+      "id": "fUgZKENt",
+      "title": "Untitled",
+      "position": {
+        "x": -206.5,
+        "y": 350
+      },
+      "prompt": "an empty deserted landscape, far away is a range of mountsins",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [
+        "-83tA_ox",
+        "kDBZ4JuC",
+        "V3I906yb",
+        "H4flPaBo"
+      ],
+      "sceneRefIds": [],
+      "stillPath": null,
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": []
     }
   ],
-  "connections": []
+  "connections": [
+    {
+      "id": "pmRtomoN",
+      "fromSceneId": "2WC7l4EP",
+      "toSceneId": "PhqEydlz",
+      "hotspot": {
+        "x": 0.25151433171452703,
+        "y": 0.22559045862268517,
+        "w": 0.5969898120777026,
+        "h": 0.4198631004050926
+      },
+      "transitionPath": null,
+      "transitionModel": "seedance-pro"
+    }
+  ]
 }

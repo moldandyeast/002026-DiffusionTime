@@ -18,11 +18,16 @@ export type GenerateOutput = {
 export async function generate(input: GenerateInput): Promise<GenerateOutput> {
   const fal = getFalClient()
 
-  // When refs are attached, frame the prompt as a delta from the references —
-  // same world, lighting, palette, time of day, mood. Without this, models
-  // tend to treat refs as loose inspiration and drift wildly across scenes.
+  // When refs are attached, frame the prompt as a delta from the references.
+  // For flux-2-pro-edit we also use the @image1, @image2... referencing
+  // primitive the model exposes — much stronger anchoring than English alone.
+  const refList = input.refUrls.map((_, i) => `@image${i + 1}`).join(", ")
+  const fluxRefSyntax = input.model === "flux-2-pro-edit" && input.refUrls.length > 0
+    ? `Use ${refList} as canonical reference images. `
+    : ""
   const continuationPrefix = input.refUrls.length > 0
-    ? "This image is a direct visual continuation of the attached reference image(s). " +
+    ? fluxRefSyntax +
+      "This image is a direct visual continuation of the attached reference image(s). " +
       "Match exactly: lighting, time of day, color palette, photographic/artistic style, " +
       "location aesthetic, atmospheric mood, and any recurring characters, props, vessels, " +
       "or landmarks. Treat the references as the canonical look of this world. " +
@@ -56,10 +61,19 @@ export async function generate(input: GenerateInput): Promise<GenerateOutput> {
 
 function endpointFor(model: ModelChoice): string {
   switch (model) {
-    case "nano-banana": return "fal-ai/nano-banana"
-    case "gpt-image-2":  return "openai/gpt-image-2/text-to-image"
-    case "flux-pro":     return "fal-ai/flux-pro/v1.1"
-    case "flux-ultra":   return "fal-ai/flux-pro/v1.1-ultra"
+    case "nano-banana":      return "fal-ai/nano-banana"
+    case "flux-2-pro-edit":  return "fal-ai/flux-2-pro/edit"
+    case "gpt-image-2":      return "openai/gpt-image-2/text-to-image"
+    case "flux-pro":         return "fal-ai/flux-pro/v1.1"
+    case "flux-ultra":       return "fal-ai/flux-pro/v1.1-ultra"
+  }
+}
+
+function ratioToImageSize(ratio: Ratio): { width: number; height: number } {
+  switch (ratio) {
+    case "1:1": return { width: 1024, height: 1024 }
+    case "4:3": return { width: 1440, height: 1080 }
+    case "16:9": return { width: 1920, height: 1080 }
   }
 }
 
@@ -75,6 +89,9 @@ function buildInput(
       return refUrls.length > 0
         ? { prompt, image_urls: refUrls, aspect_ratio: aspect }
         : { prompt, aspect_ratio: aspect }
+    case "flux-2-pro-edit":
+      // Edit endpoint requires image_urls. Use image_size (px) instead of aspect_ratio.
+      return { prompt, image_urls: refUrls, image_size: ratioToImageSize(ratio) }
     case "gpt-image-2":
       return { prompt, aspect_ratio: aspect, quality: "high" }
     case "flux-pro":

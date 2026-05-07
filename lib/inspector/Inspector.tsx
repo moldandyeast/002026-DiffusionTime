@@ -68,20 +68,28 @@ export function Inspector({
         onChange={(e) => onChange({ ...scene, modelChoice: e.target.value as Scene["modelChoice"] })}
         style={{ width: "100%", padding: 6, marginTop: 8 }}
       >
+        <option value="flux-2-pro-edit">flux 2 pro edit (strongest refs)</option>
         <option value="nano-banana">nano-banana (refs)</option>
         <option value="gpt-image-2">gpt-image-2 (no refs)</option>
         <option value="flux-pro">flux-pro (no refs)</option>
         <option value="flux-ultra">flux-ultra (no refs)</option>
       </select>
-      {(scene.refIds.length > 0 || scene.sceneRefIds.length > 0) && scene.modelChoice !== "nano-banana" && (
+      {(scene.refIds.length > 0 || scene.sceneRefIds.length > 0) &&
+        scene.modelChoice !== "nano-banana" &&
+        scene.modelChoice !== "flux-2-pro-edit" && (
         <div style={{ marginTop: 6, padding: 6, background: "#fff3cd", border: "1px solid #ffeeba", borderRadius: 4, fontSize: 11, color: "#664d03", display: "flex", gap: 6, alignItems: "center" }}>
-          <span style={{ flex: 1 }}>{scene.modelChoice} ignores reference images. Switch to nano-banana to use them.</span>
+          <span style={{ flex: 1 }}>{scene.modelChoice} ignores reference images. Use flux-2-pro-edit (strongest) or nano-banana.</span>
           <button
-            onClick={() => onChange({ ...scene, modelChoice: "nano-banana" })}
+            onClick={() => onChange({ ...scene, modelChoice: "flux-2-pro-edit" })}
             style={{ padding: "2px 8px", fontSize: 11 }}
           >
             switch
           </button>
+        </div>
+      )}
+      {scene.modelChoice === "flux-2-pro-edit" && scene.refIds.length === 0 && scene.sceneRefIds.length === 0 && (
+        <div style={{ marginTop: 6, padding: 6, background: "#f8d7da", border: "1px solid #f5c6cb", borderRadius: 4, fontSize: 11, color: "#842029" }}>
+          flux-2-pro-edit requires at least one reference image. Attach a moodboard ref or scene ref, or pick a different model.
         </div>
       )}
 

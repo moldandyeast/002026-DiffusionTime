@@ -1,6 +1,6 @@
 export type Ratio = "1:1" | "4:3" | "16:9"
 
-export type ModelChoice = "nano-banana" | "gpt-image-2" | "flux-pro" | "flux-ultra"
+export type ModelChoice = "nano-banana" | "flux-2-pro-edit" | "gpt-image-2" | "flux-pro" | "flux-ultra"
 
 export type TransitionModel = "pixverse-4.5" | "kling-1.6-pro" | "seedance-pro" | "vidu-q1"
 

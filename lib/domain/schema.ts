@@ -2,7 +2,7 @@ import { z } from "zod"
 
 export const RatioSchema = z.enum(["1:1", "4:3", "16:9"])
 
-export const ModelChoiceSchema = z.enum(["nano-banana", "gpt-image-2", "flux-pro", "flux-ultra"])
+export const ModelChoiceSchema = z.enum(["nano-banana", "flux-2-pro-edit", "gpt-image-2", "flux-pro", "flux-ultra"])
 
 export const TransitionModelSchema = z.enum(["pixverse-4.5", "kling-1.6-pro", "seedance-pro", "vidu-q1"])
 
