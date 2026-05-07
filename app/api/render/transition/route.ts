@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { nanoid } from "nanoid"
 import { z } from "zod"
 import { getStorage } from "@/lib/storage/instance"
 import { generateTransition } from "@/lib/render/transition"
@@ -21,6 +22,7 @@ export async function POST(req: Request) {
   const to = bp.scenes.find((s) => s.id === conn.toSceneId)
   if (!from?.stillPath || !to?.stillPath) return new NextResponse("both scenes need stills", { status: 400 })
   const model = modelOverride ?? conn.transitionModel ?? "pixverse-4.5"
+  const promptForRender = motionPrompt ?? (conn.motionPrompt || undefined)
 
   const fal = (await import("@/lib/render/fal-client")).getFalClient()
   const upload = async (path: string) => {
@@ -32,17 +34,35 @@ export async function POST(req: Request) {
   const toUrl = await upload(to.stillPath)
 
   try {
-    const { buffer } = await generateTransition({ fromUrl, toUrl, motionPrompt, model })
-    const path = `assets/transitions/${connectionId}.mp4`
-    await storage.writeAsset(projectId, path, buffer)
+    const { buffer } = await generateTransition({ fromUrl, toUrl, motionPrompt: promptForRender, model })
+    const revisionId = nanoid(8)
+    const resultPath = `assets/transitions/${connectionId}/${revisionId}.mp4`
+    await storage.writeAsset(projectId, resultPath, buffer)
+
     const updated = {
       ...bp,
       connections: bp.connections.map((c) =>
-        c.id !== connectionId ? c : { ...c, transitionPath: path, transitionModel: model },
+        c.id !== connectionId
+          ? c
+          : {
+              ...c,
+              transitionPath: resultPath,
+              transitionModel: model,
+              transitionHistory: [
+                ...(c.transitionHistory ?? []),
+                {
+                  id: revisionId,
+                  model,
+                  motionPrompt: promptForRender ?? "",
+                  resultPath,
+                  createdAt: new Date().toISOString(),
+                },
+              ],
+            },
       ),
     }
     await storage.writeBlueprint(projectId, updated)
-    return NextResponse.json({ path, model })
+    return NextResponse.json({ path: resultPath, revisionId, model })
   } catch (err) {
     return NextResponse.json({ error: String(err), modelEcho: model }, { status: 502 })
   }

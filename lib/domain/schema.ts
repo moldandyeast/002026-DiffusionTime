@@ -40,6 +40,14 @@ export const SceneSchema = z.object({
   history: z.array(SceneRevisionSchema),
 })
 
+export const TransitionRevisionSchema = z.object({
+  id: z.string(),
+  model: TransitionModelSchema,
+  motionPrompt: z.string(),
+  resultPath: z.string(),
+  createdAt: z.string(),
+})
+
 export const ConnectionSchema = z.object({
   id: z.string(),
   fromSceneId: z.string(),
@@ -51,6 +59,7 @@ export const ConnectionSchema = z.object({
   // Default keeps blueprints written before this field existed loadable.
   motionPrompt: z.string().default(""),
   labelOffset: PositionSchema.default({ x: 0, y: 0 }),
+  transitionHistory: z.array(TransitionRevisionSchema).default([]),
 })
 
 export const BlueprintSchema = z.object({

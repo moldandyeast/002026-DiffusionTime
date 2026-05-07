@@ -40,12 +40,22 @@ export type Scene = {
   history: SceneRevision[]
 }
 
+export type TransitionRevision = {
+  id: string
+  model: TransitionModel
+  motionPrompt: string
+  resultPath: string
+  createdAt: string
+}
+
 export type Connection = {
   id: string
   fromSceneId: string
   toSceneId: string
   hotspot: Hotspot
   label?: string
+  // Path to the current transition video; equals the most recent
+  // transitionHistory entry's resultPath after a regeneration.
   transitionPath: string | null
   transitionModel?: TransitionModel
   // Optional motion description sent to the i2v model when generating
@@ -55,6 +65,9 @@ export type Connection = {
   // geometric midpoint, in flow-space pixels. Lets the author shift labels
   // off cluttered intersections.
   labelOffset: { x: number; y: number }
+  // Append-only revision history of generated transitions. Each entry is
+  // its own MP4 under assets/transitions/<connectionId>/<revId>.mp4.
+  transitionHistory: TransitionRevision[]
 }
 
 export type Blueprint = {

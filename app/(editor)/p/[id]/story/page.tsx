@@ -215,6 +215,7 @@ function StoryCanvasInner({ params }: { params: { id: string } }) {
       transitionPath: null,
       motionPrompt: "",
       labelOffset: { x: 0, y: 0 },
+      transitionHistory: [],
     }
     // Auto-attach the source scene as a visual ref on the target — connecting
     // A → B usually means B should visually echo A. Deduped; the user can
@@ -397,6 +398,7 @@ function StoryCanvasInner({ params }: { params: { id: string } }) {
                 transitionPath: null,
                 motionPrompt: "",
                 labelOffset: { x: 0, y: 0 },
+                transitionHistory: [],
               }
               const next = {
                 ...bp,
@@ -614,6 +616,7 @@ function StoryCanvasInner({ params }: { params: { id: string } }) {
             toTitle={toScene?.title ?? c.toSceneId}
             fromHasStill={!!fromScene?.stillPath}
             transitionUrl={c.transitionPath ? resolveAsset(c.transitionPath) : null}
+            resolveAsset={resolveAsset}
             busy={isBusy}
             onChange={async (next) => {
               await persistBlueprint({
@@ -785,6 +788,7 @@ function ConnectionInspector({
   toTitle,
   fromHasStill,
   transitionUrl,
+  resolveAsset,
   busy,
   onChange,
   onEditHotspot,
@@ -796,6 +800,7 @@ function ConnectionInspector({
   toTitle: string
   fromHasStill: boolean
   transitionUrl: string | null
+  resolveAsset: (path: string) => string
   busy: boolean
   onChange: (next: Connection) => void
   onEditHotspot: () => void
@@ -811,10 +816,12 @@ function ConnectionInspector({
   return (
     <aside style={{
       width: 320,
+      flexShrink: 0,
       padding: 16,
       borderLeft: "1px solid var(--line)",
       background: "var(--surface-1)",
-      overflow: "auto",
+      overflowY: "auto",
+      overflowX: "hidden",
     }}>
       <div style={{
         fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase",
@@ -878,6 +885,64 @@ function ConnectionInspector({
           />
         )}
       </div>
+
+      {(connection.transitionHistory ?? []).length > 0 && (
+        <div style={{ marginTop: 14 }}>
+          <details>
+            <summary style={{
+              cursor: "pointer", color: "var(--text-muted)", fontSize: 11,
+              letterSpacing: "0.06em", textTransform: "uppercase",
+            }}>
+              history ({(connection.transitionHistory ?? []).length})
+            </summary>
+            <ul style={{ listStyle: "none", padding: 0, margin: "8px 0", display: "grid", gap: 6 }}>
+              {(connection.transitionHistory ?? []).slice().reverse().map((rev) => (
+                <li
+                  key={rev.id}
+                  style={{ display: "flex", gap: 8, alignItems: "center", minWidth: 0 }}
+                >
+                  {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+                  <video
+                    src={resolveAsset(rev.resultPath)}
+                    autoPlay loop muted playsInline
+                    style={{
+                      width: 64, height: 36,
+                      objectFit: "cover", flexShrink: 0,
+                      border: rev.resultPath === connection.transitionPath
+                        ? "1px solid var(--accent-blue)"
+                        : "1px solid var(--line)",
+                      borderRadius: 2,
+                      background: "#000",
+                    }}
+                  />
+                  <div style={{ fontSize: 11, flex: 1, minWidth: 0 }}>
+                    <div className="ff-muted">{rev.model}</div>
+                    <div
+                      className="ff-faded"
+                      title={rev.motionPrompt || "(no motion prompt)"}
+                      style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                    >
+                      {rev.motionPrompt || "—"}
+                    </div>
+                  </div>
+                  <button
+                    className="ff-button"
+                    disabled={rev.resultPath === connection.transitionPath}
+                    onClick={() => onChange({
+                      ...connection,
+                      transitionPath: rev.resultPath,
+                      transitionModel: rev.model,
+                    })}
+                    style={{ padding: "2px 8px", fontSize: 11, flexShrink: 0 }}
+                  >
+                    use
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      )}
 
       <hr className="ff-divider" />
 

@@ -65,7 +65,7 @@
       "id": "N3NzI9W1",
       "title": "its a zoomed out",
       "position": {
-        "x": 627.4205709529499,
+        "x": 695.4304543465154,
         "y": 420.58196560337484
       },
       "prompt": "its a zoomed out view and on the right side is now a viking ship battling the storm, with a brave viking standing at the front, with a torch, only the fire is colored.",
@@ -92,8 +92,8 @@
       "id": "5QroiFFB",
       "title": "we zoom closer to",
       "position": {
-        "x": 643.9983571404194,
-        "y": -70.12144418418993
+        "x": 749.6307292197872,
+        "y": -86.03865093587547
       },
       "prompt": "we zoom closer to the snake and we realize on the left bottom in the middle of the waves is an island with a light house the fire of the lame is the only colored thing",
       "modelChoice": "flux-2-pro-edit",
@@ -163,8 +163,8 @@
       "id": "0w_cMrQJ",
       "title": "a massive wave rolles",
       "position": {
-        "x": 989.0313002962085,
-        "y": 138.96261842599182
+        "x": 1143.8623114262405,
+        "y": 257.61815966582947
       },
       "prompt": "a massive wave rolles towards the lighthouse now standing in the middle of the frame",
       "modelChoice": "flux-2-pro-edit",
@@ -294,7 +294,8 @@
       "labelOffset": {
         "x": -0.13367385252865915,
         "y": 0
-      }
+      },
+      "transitionHistory": []
     },
     {
       "id": "WkbTF__5",
@@ -311,7 +312,8 @@
       "labelOffset": {
         "x": 0,
         "y": 0
-      }
+      },
+      "transitionHistory": []
     },
     {
       "id": "QmJV5aex",
@@ -323,12 +325,14 @@
         "w": 0.3,
         "h": 0.3
       },
-      "transitionPath": null,
-      "motionPrompt": "",
+      "transitionPath": "assets/transitions/QmJV5aex.mp4",
+      "transitionModel": "kling-1.6-pro",
+      "motionPrompt": "we zoom towards the lighthouse, in between lightning strikes ",
       "labelOffset": {
         "x": 0,
         "y": 0
-      }
+      },
+      "transitionHistory": []
     },
     {
       "id": "c9Eu-0Zt",
@@ -340,12 +344,14 @@
         "w": 0.2665197595883252,
         "h": 0.3505031367289813
       },
-      "transitionPath": null,
-      "motionPrompt": "",
+      "transitionPath": "assets/transitions/c9Eu-0Zt.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "dramatic zoom to the lighthouse",
       "labelOffset": {
         "x": 0,
         "y": 0
-      }
+      },
+      "transitionHistory": []
     },
     {
       "id": "vVx13Ggp",
@@ -362,7 +368,8 @@
       "labelOffset": {
         "x": 0,
         "y": 0
-      }
+      },
+      "transitionHistory": []
     },
     {
       "id": "mTON99tv",
@@ -379,7 +386,8 @@
       "labelOffset": {
         "x": 0,
         "y": 0
-      }
+      },
+      "transitionHistory": []
     },
     {
       "id": "1gF0jL2y",
@@ -392,11 +400,13 @@
         "h": 0.6373815288516061
       },
       "transitionPath": null,
-      "motionPrompt": "",
+      "transitionModel": "kling-1.6-pro",
+      "motionPrompt": "as the wave breaches we realize there is a sxophon player on top of the lighthouse. we fly around the light house to see him. ",
       "labelOffset": {
         "x": 0,
         "y": 0
-      }
+      },
+      "transitionHistory": []
     },
     {
       "id": "TcOzvaxh",
@@ -413,7 +423,8 @@
       "labelOffset": {
         "x": 0,
         "y": 0
-      }
+      },
+      "transitionHistory": []
     },
     {
       "id": "LoCdr_oC",
@@ -425,12 +436,22 @@
         "w": 0.3,
         "h": 0.3
       },
-      "transitionPath": null,
-      "motionPrompt": "",
+      "transitionPath": "assets/transitions/LoCdr_oC/n971zI1H.mp4",
+      "transitionModel": "kling-1.6-pro",
+      "motionPrompt": "trainsition to the sky emotionally loaded b",
       "labelOffset": {
         "x": 0,
-        "y": 0
-      }
+        "y": -0.16392009793995044
+      },
+      "transitionHistory": [
+        {
+          "id": "n971zI1H",
+          "model": "kling-1.6-pro",
+          "motionPrompt": "trainsition to the sky emotionally loaded",
+          "resultPath": "assets/transitions/LoCdr_oC/n971zI1H.mp4",
+          "createdAt": "2026-05-07T13:58:41.336Z"
+        }
+      ]
     },
     {
       "id": "8sg4FlPc",
@@ -447,7 +468,8 @@
       "labelOffset": {
         "x": 0,
         "y": 0
-      }
+      },
+      "transitionHistory": []
     },
     {
       "id": "P2Zw5Bw7",
@@ -464,7 +486,8 @@
       "labelOffset": {
         "x": 0,
         "y": 0
-      }
+      },
+      "transitionHistory": []
     },
     {
       "id": "mhgH1niW",
@@ -481,7 +504,8 @@
       "labelOffset": {
         "x": 0,
         "y": 0
-      }
+      },
+      "transitionHistory": []
     }
   ]
 }
