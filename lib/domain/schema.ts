@@ -47,6 +47,8 @@ export const ConnectionSchema = z.object({
   label: z.string().optional(),
   transitionPath: z.string().nullable(),
   transitionModel: TransitionModelSchema.optional(),
+  // Default keeps blueprints written before this field existed loadable.
+  motionPrompt: z.string().default(""),
 })
 
 export const BlueprintSchema = z.object({

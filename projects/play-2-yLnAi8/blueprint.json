@@ -3,7 +3,7 @@
   "id": "play-2-yLnAi8",
   "title": "play 2",
   "ratio": "4:3",
-  "startSceneId": "PhqEydlz",
+  "startSceneId": "fUgZKENt",
   "scenes": [
     {
       "id": "2WC7l4EP",
@@ -45,8 +45,8 @@
       "id": "PhqEydlz",
       "title": "Untitled",
       "position": {
-        "x": 209.5,
-        "y": 117.5
+        "x": 318.9391292089781,
+        "y": 132.69370132028635
       },
       "prompt": "zoom into the mountain. ",
       "modelChoice": "nano-banana",
@@ -71,22 +71,83 @@
       "id": "fUgZKENt",
       "title": "Untitled",
       "position": {
-        "x": -206.5,
-        "y": 350
+        "x": -318.55227903479226,
+        "y": 366.8987097990731
       },
       "prompt": "an empty deserted landscape, far away is a range of mountsins",
       "modelChoice": "flux-2-pro-edit",
       "refIds": [
-        "-83tA_ox",
-        "kDBZ4JuC",
-        "V3I906yb",
+        "kDBZ4JuC"
+      ],
+      "sceneRefIds": [
+        "oQlzm5xC"
+      ],
+      "stillPath": "assets/scenes/fUgZKENt/rev/QVv1Eulu.png",
+      "loopPath": "assets/scenes/fUgZKENt/loop.mp4",
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "QVv1Eulu",
+          "kind": "generate",
+          "prompt": "an empty deserted landscape, far away is a range of mountsins",
+          "resultPath": "assets/scenes/fUgZKENt/rev/QVv1Eulu.png",
+          "createdAt": "2026-05-07T08:28:34.787Z"
+        }
+      ]
+    },
+    {
+      "id": "bPrxegx0",
+      "title": "Untitled",
+      "position": {
+        "x": 300.3625634280193,
+        "y": 387.93935481746297
+      },
+      "prompt": "from the left an uncanny alien hetrapod bird siloutte appears",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [
         "H4flPaBo"
       ],
-      "sceneRefIds": [],
-      "stillPath": null,
+      "sceneRefIds": [
+        "fUgZKENt"
+      ],
+      "stillPath": "assets/scenes/bPrxegx0/rev/-5-JZ4fE.png",
+      "loopPath": "assets/scenes/bPrxegx0/loop.mp4",
+      "loopModel": "pixverse-4.5",
+      "history": [
+        {
+          "id": "-5-JZ4fE",
+          "kind": "generate",
+          "prompt": "from the left an uncanny alien hetrapod bird siloutte appears",
+          "resultPath": "assets/scenes/bPrxegx0/rev/-5-JZ4fE.png",
+          "createdAt": "2026-05-07T08:30:15.253Z"
+        }
+      ]
+    },
+    {
+      "id": "oQlzm5xC",
+      "title": "Untitled",
+      "position": {
+        "x": -12.697190479630699,
+        "y": 691.5166529118733
+      },
+      "prompt": "the creature is high above in the sky with eleven wings.",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [],
+      "sceneRefIds": [
+        "bPrxegx0"
+      ],
+      "stillPath": "assets/scenes/oQlzm5xC/rev/h4HYvx5b.png",
       "loopPath": null,
       "loopModel": "pixverse-4.5",
-      "history": []
+      "history": [
+        {
+          "id": "h4HYvx5b",
+          "kind": "generate",
+          "prompt": "the creature is high above in the sky with eleven wings.",
+          "resultPath": "assets/scenes/oQlzm5xC/rev/h4HYvx5b.png",
+          "createdAt": "2026-05-07T08:38:10.699Z"
+        }
+      ]
     }
   ],
   "connections": [
@@ -100,8 +161,64 @@
         "w": 0.5969898120777026,
         "h": 0.4198631004050926
       },
+      "transitionPath": "assets/transitions/pmRtomoN.mp4",
+      "transitionModel": "vidu-q1",
+      "motionPrompt": ""
+    },
+    {
+      "id": "dnK9pHT1",
+      "fromSceneId": "fUgZKENt",
+      "toSceneId": "bPrxegx0",
+      "hotspot": {
+        "x": 0.20035184496623065,
+        "y": 0.49377902685939634,
+        "w": 0.2335773309729013,
+        "h": 0.10896580514823728
+      },
+      "transitionPath": "assets/transitions/dnK9pHT1.mp4",
+      "transitionModel": "kling-1.6-pro",
+      "motionPrompt": ""
+    },
+    {
+      "id": "40kkDNDO",
+      "fromSceneId": "bPrxegx0",
+      "toSceneId": "oQlzm5xC",
+      "hotspot": {
+        "x": 0.051755617587808625,
+        "y": 0.08380236016788055,
+        "w": 0.42519964704511276,
+        "h": 0.37131270360734436
+      },
+      "transitionPath": "assets/transitions/40kkDNDO.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": ""
+    },
+    {
+      "id": "oJVNPD6q",
+      "fromSceneId": "oQlzm5xC",
+      "toSceneId": "fUgZKENt",
+      "hotspot": {
+        "x": 0.21490013485540505,
+        "y": 0.5167321440552246,
+        "w": 0.19334546846991835,
+        "h": 0.08789873493212474
+      },
       "transitionPath": null,
-      "transitionModel": "seedance-pro"
+      "motionPrompt": ""
+    },
+    {
+      "id": "iZCvA3Fi",
+      "fromSceneId": "oQlzm5xC",
+      "toSceneId": "fUgZKENt",
+      "hotspot": {
+        "x": 0.10474602232051189,
+        "y": 0.44253520496783283,
+        "w": 0.6032864761672208,
+        "h": 0.35603795949099093
+      },
+      "transitionPath": "assets/transitions/iZCvA3Fi.mp4",
+      "transitionModel": "pixverse-4.5",
+      "motionPrompt": ""
     }
   ]
 }

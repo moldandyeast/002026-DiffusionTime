@@ -1,27 +1,47 @@
+@font-face {
+  font-family: "Commit Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/CommitMono-400-Regular.otf") format("opentype");
+}
+@font-face {
+  font-family: "Commit Mono";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/CommitMono-400-Italic.otf") format("opentype");
+}
+@font-face {
+  font-family: "Commit Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/CommitMono-700-Regular.otf") format("opentype");
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* Dark studio palette. */
+  --bg:           #0a0a0b;
+  --surface-1:    #131316;   /* panels, nodes */
+  --surface-2:    #1a1a1d;   /* inspector, modal */
+  --surface-3:    #232327;   /* hover */
+  --line:         #26262a;
+  --line-soft:    #1c1c20;
+  --text:         #e9e9ea;
+  --text-muted:   #8a8a8f;
+  --text-faded:   #5a5a5e;
+  --accent:       #ffffff;
+  --accent-blue:  #6ea8ff;
+  --danger:       #ff5d6c;
+  --warn:         #d6a93c;
+  --warn-bg:      #28200d;
+  --danger-bg:    #2a0e12;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+  --radius:       4px;
+  --radius-lg:    6px;
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
 }
 
 * {
@@ -30,13 +50,117 @@ body {
   margin: 0;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Commit Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--accent-blue); }
+
+/* Form chrome — opt-in via class to avoid clobbering xyflow's own UI. */
+.ff-input,
+.ff-textarea,
+.ff-select,
+.ff-button {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--text);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  outline: none;
+  transition: border-color 80ms ease, background 80ms ease;
+}
+.ff-input::placeholder,
+.ff-textarea::placeholder { color: var(--text-faded); }
+
+.ff-input:focus,
+.ff-textarea:focus,
+.ff-select:focus { border-color: var(--text-muted); }
+
+.ff-button {
+  cursor: pointer;
+  user-select: none;
+  text-align: center;
+  white-space: nowrap;
+}
+.ff-button:hover:not(:disabled) { background: var(--surface-3); border-color: var(--text-muted); }
+.ff-button:active:not(:disabled) { transform: translateY(1px); }
+.ff-button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.ff-button-danger { color: var(--danger); border-color: var(--line); }
+.ff-button-danger:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger); }
+
+.ff-button-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.ff-button-primary:hover:not(:disabled) { background: var(--text); opacity: 0.92; }
+
+.ff-divider {
+  height: 1px; background: var(--line); border: 0; margin: 12px 0;
+}
+
+.ff-muted { color: var(--text-muted); }
+.ff-faded { color: var(--text-faded); }
+
+.ff-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* Tighten react-flow's chrome to match. */
+.react-flow__background { background: var(--bg); }
+.react-flow__controls {
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: none;
+}
+.react-flow__controls button {
+  background: transparent;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+  fill: var(--text);
+}
+.react-flow__controls button:last-child { border-bottom: 0; }
+.react-flow__controls button:hover { background: var(--surface-3); }
+.react-flow__attribution {
+  background: transparent;
+  color: var(--text-faded);
+  font-size: 10px;
+}
+
+.react-flow__edge .react-flow__edge-path { stroke: var(--text-muted); }
+.react-flow__edge.selected .react-flow__edge-path { stroke: var(--accent-blue); }
+.react-flow__handle {
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  width: 8px;
+  height: 8px;
+}
+.react-flow__handle:hover { background: var(--accent-blue); border-color: var(--accent-blue); }
+
+@keyframes ff-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ff-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(110, 168, 255, 0.55); }
+  50%      { box-shadow: 0 0 0 6px rgba(110, 168, 255, 0); }
 }

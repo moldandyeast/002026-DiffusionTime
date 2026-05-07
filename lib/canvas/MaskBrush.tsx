@@ -51,10 +51,11 @@ export function MaskBrush({
   }
 
   return (
-    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", zIndex: 100, display: "grid", placeItems: "center" }}>
-      <div style={{ background: "#fff", padding: 12, borderRadius: 6, maxWidth: "90%", maxHeight: "90%", display: "grid", gap: 8 }}>
+    <div style={{ position: "fixed", inset: 0, background: "rgba(10,10,11,0.92)", backdropFilter: "blur(2px)", zIndex: 100, display: "grid", placeItems: "center" }}>
+      <div style={{ background: "var(--surface-2)", padding: 12, borderRadius: 6, border: "1px solid var(--line)", maxWidth: "90%", maxHeight: "90%", display: "grid", gap: 8 }}>
         {size && (
           <div style={{ position: "relative", maxWidth: "100%", maxHeight: "70vh" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={imageUrl} alt="" style={{ display: "block", maxWidth: "100%", maxHeight: "70vh" }} />
             <canvas
               ref={canvasRef}
@@ -66,10 +67,19 @@ export function MaskBrush({
           </div>
         )}
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <label>brush <input type="range" min={5} max={120} value={brushSize} onChange={(e) => setBrushSize(Number(e.target.value))} /></label>
-          <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="What goes in the masked region?" style={{ flex: 1, padding: 6 }} />
-          <button onClick={onCancel}>Cancel</button>
-          <button onClick={confirm} disabled={!prompt.trim()}>Run mask edit</button>
+          <label className="ff-faded" style={{ fontSize: 11, display: "flex", gap: 6, alignItems: "center" }}>
+            brush
+            <input type="range" min={5} max={120} value={brushSize} onChange={(e) => setBrushSize(Number(e.target.value))} />
+          </label>
+          <input
+            className="ff-input"
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="what goes in the masked region?"
+            style={{ flex: 1 }}
+          />
+          <button className="ff-button" onClick={onCancel}>cancel</button>
+          <button className="ff-button ff-button-primary" onClick={confirm} disabled={!prompt.trim()}>run mask edit</button>
         </div>
       </div>
     </div>

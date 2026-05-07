@@ -45,6 +45,9 @@ export type Connection = {
   label?: string
   transitionPath: string | null
   transitionModel?: TransitionModel
+  // Optional motion description sent to the i2v model when generating
+  // the transition video, e.g. "camera pushes forward, soft fade".
+  motionPrompt: string
 }
 
 export type Blueprint = {

@@ -24,6 +24,20 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
   const [pendingConnection, setPendingConnection] = useState<RFConnection | null>(null)
   const [maskingScene, setMaskingScene] = useState<Scene | null>(null)
   const [editingHotspotConnId, setEditingHotspotConnId] = useState<string | null>(null)
+  // Per-id busy markers. Key is sceneId or connectionId; value is the human
+  // label shown on the corresponding node/edge while the call is in flight.
+  const [busyById, setBusyById] = useState<Record<string, string>>({})
+
+  const setBusy = useCallback((id: string, label: string) => {
+    setBusyById((b) => ({ ...b, [id]: label }))
+  }, [])
+  const clearBusy = useCallback((id: string) => {
+    setBusyById((b) => {
+      const next = { ...b }
+      delete next[id]
+      return next
+    })
+  }, [])
 
   useEffect(() => {
     fetch(`/api/projects/${params.id}/blueprint`).then((r) => r.json()).then(setBp)
@@ -44,9 +58,9 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
       id: s.id,
       type: "scene",
       position: s.position,
-      data: { scene: s, resolveAsset, isStart: bp.startSceneId === s.id },
+      data: { scene: s, resolveAsset, isStart: bp.startSceneId === s.id, busyLabel: busyById[s.id] },
     }))
-  }, [bp, resolveAsset])
+  }, [bp, resolveAsset, busyById])
 
   const edges = useMemo<Edge[]>(() => {
     if (!bp) return []
@@ -55,9 +69,9 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
       source: c.fromSceneId,
       target: c.toSceneId,
       type: "connection",
-      data: { transitionPath: c.transitionPath, resolveAsset },
+      data: { transitionPath: c.transitionPath, resolveAsset, busyLabel: busyById[c.id] },
     }))
-  }, [bp, resolveAsset])
+  }, [bp, resolveAsset, busyById])
 
   const [rfNodes, setRfNodes, onNodesChange] = useNodesState(nodes)
   const [rfEdges, setRfEdges, onEdgesChange] = useEdgesState(edges)
@@ -107,6 +121,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
       toSceneId: pendingConnection.target,
       hotspot: h,
       transitionPath: null,
+      motionPrompt: "",
     }
     // Auto-attach the source scene as a visual ref on the target — connecting
     // A → B usually means B should visually echo A. Deduped; the user can
@@ -152,34 +167,72 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
     const scene = bp.scenes.find((s) => s.id === selected)
     if (!scene) return
     const promptToUse = promptOverride ?? scene.prompt
-    const res = await fetch("/api/render/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        projectId: params.id,
-        sceneId: selected,
-        prompt: promptToUse,
-        model: scene.modelChoice,
-      }),
-    })
-    if (!res.ok) { console.error(await res.json()); return }
-    const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
-    setBp(fresh)
+    setBusy(scene.id, `generating · ${scene.modelChoice}`)
+    try {
+      const res = await fetch("/api/render/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          projectId: params.id,
+          sceneId: selected,
+          prompt: promptToUse,
+          model: scene.modelChoice,
+        }),
+      })
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        console.error("generate failed:", body)
+        setBusy(scene.id, `error: ${body.error?.toString().slice(0, 60) ?? "unknown"}`)
+        setTimeout(() => clearBusy(scene.id), 4000)
+        return
+      }
+      const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
+      setBp(fresh)
+      clearBusy(scene.id)
+    } catch (err) {
+      console.error(err)
+      setBusy(scene.id, "error: network")
+      setTimeout(() => clearBusy(scene.id), 4000)
+    }
   }
 
-  if (!bp) return <div>Loading&hellip;</div>
+  if (!bp) return <div style={{ padding: 24, color: "var(--text-muted)" }}>loading…</div>
 
   const pendingFromScene = pendingConnection
     ? bp.scenes.find((s) => s.id === pendingConnection.source)
     : null
 
+  const busyCount = Object.keys(busyById).length
+
   return (
-    <div style={{ display: "flex", height: "100%" }}>
+    <div style={{ display: "flex", height: "100%", background: "var(--bg)" }}>
       <div style={{ position: "relative", flex: 1 }}>
-        <div style={{ position: "absolute", top: 8, left: 8, zIndex: 10, display: "flex", gap: 8, background: "#fff", padding: 8, border: "1px solid #ddd", borderRadius: 6 }}>
-          <button onClick={addScene}>+ Scene</button>
-          <button onClick={() => generateForSelected()} disabled={!selected}>Generate selected</button>
+        <div style={{
+          position: "absolute", top: 12, left: 12, zIndex: 10,
+          display: "flex", gap: 6,
+          background: "var(--surface-1)", padding: 6,
+          border: "1px solid var(--line)", borderRadius: 6,
+        }}>
+          <button className="ff-button" onClick={addScene}>+ scene</button>
+          <button className="ff-button" onClick={() => generateForSelected()} disabled={!selected}>generate</button>
         </div>
+        {busyCount > 0 && (
+          <div style={{
+            position: "absolute", top: 12, right: 12, zIndex: 10,
+            display: "flex", alignItems: "center", gap: 8,
+            background: "var(--surface-1)", padding: "6px 10px",
+            border: "1px solid var(--line)", borderRadius: 6,
+            fontSize: 11,
+          }}>
+            <span style={{
+              width: 10, height: 10, borderRadius: "50%",
+              border: "2px solid rgba(255,255,255,0.18)",
+              borderTopColor: "var(--accent-blue)",
+              animation: "ff-spin 0.9s linear infinite",
+            }} />
+            <span className="ff-muted">{busyCount} running</span>
+          </div>
+        )}
         <ReactFlow
           nodes={rfNodes}
           edges={rfEdges}
@@ -242,7 +295,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
           <Inspector
             scene={scene}
             resolveAsset={resolveAsset}
-            busy={false}
+            busy={!!busyById[scene.id]}
             availableRefs={(mb?.images ?? []).map((i) => ({ id: i.id, path: i.path }))}
             availableScenes={bp.scenes
               .filter((s) => s.id !== scene.id)
@@ -255,13 +308,26 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
             }}
             onGenerate={(promptOverride) => generateForSelected(promptOverride)}
             onAnimate={async () => {
-              await fetch("/api/render/loop", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ projectId: params.id, sceneId: scene.id }),
-              })
-              const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
-              setBp(fresh)
+              setBusy(scene.id, `animating · ${scene.loopModel}`)
+              try {
+                const res = await fetch("/api/render/loop", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ projectId: params.id, sceneId: scene.id }),
+                })
+                if (!res.ok) {
+                  const body = await res.json().catch(() => ({}))
+                  setBusy(scene.id, `error: ${body.error?.toString().slice(0, 60) ?? "unknown"}`)
+                  setTimeout(() => clearBusy(scene.id), 4000)
+                  return
+                }
+                const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
+                setBp(fresh)
+                clearBusy(scene.id)
+              } catch {
+                setBusy(scene.id, "error: network")
+                setTimeout(() => clearBusy(scene.id), 4000)
+              }
             }}
             onSetStart={() => persistBlueprint({ ...bp, startSceneId: scene.id })}
             onDelete={async () => {
@@ -275,13 +341,26 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
               setSelected(null)
             }}
             onLanguageEdit={async (instruction) => {
-              await fetch("/api/render/edit", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ kind: "language", projectId: params.id, sceneId: scene.id, instruction }),
-              })
-              const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
-              setBp(fresh)
+              setBusy(scene.id, "editing · language")
+              try {
+                const res = await fetch("/api/render/edit", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ kind: "language", projectId: params.id, sceneId: scene.id, instruction }),
+                })
+                if (!res.ok) {
+                  const body = await res.json().catch(() => ({}))
+                  setBusy(scene.id, `error: ${body.error?.toString().slice(0, 60) ?? "unknown"}`)
+                  setTimeout(() => clearBusy(scene.id), 4000)
+                  return
+                }
+                const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
+                setBp(fresh)
+                clearBusy(scene.id)
+              } catch {
+                setBusy(scene.id, "error: network")
+                setTimeout(() => clearBusy(scene.id), 4000)
+              }
             }}
             onMaskEdit={() => setMaskingScene(scene)}
           />
@@ -292,71 +371,57 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
         if (!c) return null
         const fromScene = bp.scenes.find((s) => s.id === c.fromSceneId)
         const toScene = bp.scenes.find((s) => s.id === c.toSceneId)
+        const isBusy = !!busyById[c.id]
         return (
-          <aside style={{ width: 280, padding: 12, borderLeft: "1px solid #ddd", fontFamily: "Commit Mono, monospace", fontSize: 13, overflow: "auto" }}>
-            <h3 style={{ margin: "0 0 8px" }}>Connection</h3>
-            <div style={{ fontSize: 12, opacity: 0.7 }}>
-              {fromScene?.title ?? c.fromSceneId} &rarr; {toScene?.title ?? c.toSceneId}
-            </div>
-            <button
-              style={{ width: "100%", marginTop: 8 }}
-              onClick={() => setEditingHotspotConnId(c.id)}
-              disabled={!fromScene?.stillPath}
-            >
-              Edit hotspot
-            </button>
-            <select
-              value={c.transitionModel ?? "pixverse-4.5"}
-              onChange={async (e) => {
-                const next = e.target.value as NonNullable<typeof c.transitionModel>
-                await persistBlueprint({
-                  ...bp,
-                  connections: bp.connections.map((x) =>
-                    x.id === c.id ? { ...x, transitionModel: next } : x,
-                  ),
-                })
-              }}
-              style={{ width: "100%", marginTop: 8, padding: 6, fontSize: 12 }}
-              title="Video model for transition"
-            >
-              <option value="pixverse-4.5">pixverse 4.5</option>
-              <option value="kling-1.6-pro">kling 1.6 pro</option>
-              <option value="seedance-pro">seedance pro</option>
-              <option value="vidu-q1">vidu q1</option>
-            </select>
-            <button
-              style={{ width: "100%", marginTop: 8 }}
-              onClick={async () => {
-                await fetch("/api/render/transition", {
+          <ConnectionInspector
+            connection={c}
+            fromTitle={fromScene?.title ?? c.fromSceneId}
+            toTitle={toScene?.title ?? c.toSceneId}
+            fromHasStill={!!fromScene?.stillPath}
+            transitionUrl={c.transitionPath ? resolveAsset(c.transitionPath) : null}
+            busy={isBusy}
+            onChange={async (next) => {
+              await persistBlueprint({
+                ...bp,
+                connections: bp.connections.map((x) => (x.id === c.id ? next : x)),
+              })
+            }}
+            onEditHotspot={() => setEditingHotspotConnId(c.id)}
+            onGenerateTransition={async (motionPromptOverride) => {
+              setBusy(c.id, `transition · ${c.transitionModel ?? "pixverse-4.5"}`)
+              try {
+                const res = await fetch("/api/render/transition", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ projectId: params.id, connectionId: c.id }),
+                  body: JSON.stringify({
+                    projectId: params.id,
+                    connectionId: c.id,
+                    motionPrompt: motionPromptOverride || c.motionPrompt || undefined,
+                  }),
                 })
+                if (!res.ok) {
+                  const body = await res.json().catch(() => ({}))
+                  setBusy(c.id, `error: ${body.error?.toString().slice(0, 60) ?? "unknown"}`)
+                  setTimeout(() => clearBusy(c.id), 4000)
+                  return
+                }
                 const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
                 setBp(fresh)
-              }}
-            >
-              Generate transition
-            </button>
-            {c.transitionPath && (
-              // eslint-disable-next-line jsx-a11y/media-has-caption
-              <video src={resolveAsset(c.transitionPath)} controls style={{ width: "100%", marginTop: 8 }} />
-            )}
-            <hr style={{ margin: "12px 0" }} />
-            <button
-              style={{ width: "100%", color: "#c00" }}
-              onClick={async () => {
-                if (!confirm("Delete this connection?")) return
-                await persistBlueprint({
-                  ...bp,
-                  connections: bp.connections.filter((x) => x.id !== c.id),
-                })
-                setSelectedEdge(null)
-              }}
-            >
-              Delete connection
-            </button>
-          </aside>
+                clearBusy(c.id)
+              } catch {
+                setBusy(c.id, "error: network")
+                setTimeout(() => clearBusy(c.id), 4000)
+              }
+            }}
+            onDelete={async () => {
+              if (!confirm("Delete this connection?")) return
+              await persistBlueprint({
+                ...bp,
+                connections: bp.connections.filter((x) => x.id !== c.id),
+              })
+              setSelectedEdge(null)
+            }}
+          />
         )
       })()}
       {maskingScene?.stillPath && (
@@ -364,17 +429,140 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
           imageUrl={resolveAsset(maskingScene.stillPath)}
           onCancel={() => setMaskingScene(null)}
           onConfirm={async ({ prompt, maskBase64 }) => {
-            await fetch("/api/render/edit", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ kind: "mask", projectId: params.id, sceneId: maskingScene.id, prompt, maskBase64 }),
-            })
+            const sceneId = maskingScene.id
+            setBusy(sceneId, "editing · mask")
             setMaskingScene(null)
-            const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
-            setBp(fresh)
+            try {
+              const res = await fetch("/api/render/edit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ kind: "mask", projectId: params.id, sceneId, prompt, maskBase64 }),
+              })
+              if (!res.ok) {
+                const body = await res.json().catch(() => ({}))
+                setBusy(sceneId, `error: ${body.error?.toString().slice(0, 60) ?? "unknown"}`)
+                setTimeout(() => clearBusy(sceneId), 4000)
+                return
+              }
+              const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
+              setBp(fresh)
+              clearBusy(sceneId)
+            } catch {
+              setBusy(sceneId, "error: network")
+              setTimeout(() => clearBusy(sceneId), 4000)
+            }
           }}
         />
       )}
     </div>
+  )
+}
+
+function ConnectionInspector({
+  connection,
+  fromTitle,
+  toTitle,
+  fromHasStill,
+  transitionUrl,
+  busy,
+  onChange,
+  onEditHotspot,
+  onGenerateTransition,
+  onDelete,
+}: {
+  connection: Connection
+  fromTitle: string
+  toTitle: string
+  fromHasStill: boolean
+  transitionUrl: string | null
+  busy: boolean
+  onChange: (next: Connection) => void
+  onEditHotspot: () => void
+  onGenerateTransition: (motionPromptOverride?: string) => void
+  onDelete: () => void
+}) {
+  const [motion, setMotion] = useState(connection.motionPrompt ?? "")
+  useEffect(() => { setMotion(connection.motionPrompt ?? "") }, [connection.id, connection.motionPrompt])
+  const commitMotion = () => {
+    if (motion !== (connection.motionPrompt ?? "")) onChange({ ...connection, motionPrompt: motion })
+  }
+
+  return (
+    <aside style={{
+      width: 320,
+      padding: 16,
+      borderLeft: "1px solid var(--line)",
+      background: "var(--surface-1)",
+      overflow: "auto",
+    }}>
+      <div style={{
+        fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase",
+        color: "var(--text-faded)", marginBottom: 6,
+      }}>
+        connection
+      </div>
+      <div className="ff-muted" style={{ fontSize: 12 }}>
+        {fromTitle} <span className="ff-faded">→</span> {toTitle}
+      </div>
+
+      <div style={{ marginTop: 12 }}>
+        <button className="ff-button" onClick={onEditHotspot} disabled={!fromHasStill} style={{ width: "100%" }}>
+          edit hotspot
+        </button>
+      </div>
+
+      <div style={{ marginTop: 16 }}>
+        <div style={{
+          fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase",
+          color: "var(--text-faded)", marginBottom: 6,
+        }}>
+          transition
+        </div>
+        <select
+          className="ff-select"
+          value={connection.transitionModel ?? "pixverse-4.5"}
+          onChange={(e) => onChange({ ...connection, transitionModel: e.target.value as Connection["transitionModel"] })}
+          style={{ width: "100%" }}
+          title="Video model for transition"
+        >
+          <option value="pixverse-4.5">pixverse 4.5</option>
+          <option value="kling-1.6-pro">kling 1.6 pro</option>
+          <option value="seedance-pro">seedance pro</option>
+          <option value="vidu-q1">vidu q1</option>
+        </select>
+        <textarea
+          className="ff-textarea"
+          value={motion}
+          onChange={(e) => setMotion(e.target.value)}
+          onBlur={commitMotion}
+          onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") (e.target as HTMLTextAreaElement).blur() }}
+          rows={3}
+          placeholder="motion: how the scenes transition (optional)"
+          style={{ width: "100%", marginTop: 6, resize: "vertical" }}
+        />
+        <button
+          className="ff-button ff-button-primary"
+          onClick={() => { commitMotion(); onGenerateTransition(motion) }}
+          disabled={busy}
+          style={{ width: "100%", marginTop: 6 }}
+        >
+          {busy ? "…" : "generate transition"}
+        </button>
+        {transitionUrl && (
+          // eslint-disable-next-line jsx-a11y/media-has-caption
+          <video
+            src={transitionUrl}
+            controls
+            style={{ width: "100%", marginTop: 8, border: "1px solid var(--line)", borderRadius: 4, background: "#000" }}
+          />
+        )}
+      </div>
+
+      <hr className="ff-divider" />
+
+      <button className="ff-button ff-button-danger" onClick={onDelete} style={{ width: "100%" }}>
+        delete connection
+      </button>
+    </aside>
   )
 }

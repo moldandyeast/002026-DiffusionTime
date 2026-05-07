@@ -91,11 +91,16 @@ export default function MoodboardPage({ params }: { params: { id: string } }) {
     await persist(current)
   }
 
-  if (!mb) return <div>Loading…</div>
+  if (!mb) return <div style={{ padding: 24, color: "var(--text-muted)" }}>loading…</div>
 
   return (
-    <div style={{ position: "relative", height: "100%" }}>
-      <div style={{ position: "absolute", top: 8, left: 8, zIndex: 10, display: "flex", gap: 8, background: "#fff", padding: 8, border: "1px solid #ddd", borderRadius: 6 }}>
+    <div style={{ position: "relative", height: "100%", background: "var(--bg)" }}>
+      <div style={{
+        position: "absolute", top: 12, left: 12, zIndex: 10,
+        display: "flex", gap: 6,
+        background: "var(--surface-1)", padding: 6,
+        border: "1px solid var(--line)", borderRadius: 6,
+      }}>
         <input
           ref={fileRef}
           type="file"
@@ -104,8 +109,9 @@ export default function MoodboardPage({ params }: { params: { id: string } }) {
           style={{ display: "none" }}
           onChange={(e) => handleUpload(e.target.files)}
         />
-        <button onClick={() => fileRef.current?.click()}>+ Upload image</button>
+        <button className="ff-button" onClick={() => fileRef.current?.click()}>+ upload</button>
         <button
+          className="ff-button"
           onClick={async () => {
             const prompt = window.prompt("Describe the reference to generate:")
             if (!prompt?.trim()) return
@@ -118,7 +124,7 @@ export default function MoodboardPage({ params }: { params: { id: string } }) {
             setMb(fresh)
           }}
         >
-          Generate ref
+          generate ref
         </button>
       </div>
       <ReactFlow

@@ -31,29 +31,44 @@ export default function ProjectsLanding() {
   }
 
   return (
-    <main style={{ padding: 32, fontFamily: "Commit Mono, monospace" }}>
-      <h1>Projects</h1>
-      <form onSubmit={create} style={{ display: "flex", gap: 8, margin: "16px 0" }}>
+    <main style={{ maxWidth: 720, margin: "0 auto", padding: "64px 32px" }}>
+      <header style={{ marginBottom: 32 }}>
+        <div className="ff-faded" style={{ fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+          focal-first
+        </div>
+        <h1 style={{ fontSize: 22, fontWeight: 700, marginTop: 4 }}>Projects</h1>
+      </header>
+
+      <form onSubmit={create} style={{ display: "flex", gap: 8, marginBottom: 24 }}>
         <input
-          placeholder="Title"
+          className="ff-input"
+          placeholder="New project title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          style={{ flex: 1, padding: 8 }}
+          style={{ flex: 1 }}
         />
-        <select value={ratio} onChange={(e) => setRatio(e.target.value as Ratio)} style={{ padding: 8 }}>
+        <select className="ff-select" value={ratio} onChange={(e) => setRatio(e.target.value as Ratio)}>
           <option value="16:9">16:9</option>
           <option value="4:3">4:3</option>
           <option value="1:1">1:1</option>
         </select>
-        <button type="submit" disabled={creating} style={{ padding: 8 }}>
-          {creating ? "Creating…" : "New project"}
+        <button className="ff-button" type="submit" disabled={creating || !title.trim()}>
+          {creating ? "creating…" : "create"}
         </button>
       </form>
-      <ul style={{ listStyle: "none", padding: 0 }}>
+
+      <ul style={{ listStyle: "none", padding: 0, borderTop: "1px solid var(--line)" }}>
+        {projects.length === 0 && (
+          <li className="ff-faded" style={{ padding: "16px 0", fontSize: 12 }}>no projects yet</li>
+        )}
         {projects.map((p) => (
-          <li key={p.id} style={{ padding: 8, borderBottom: "1px solid #ddd" }}>
-            <Link href={`/p/${p.id}/story`}>
-              {p.title} <span style={{ opacity: 0.5 }}>· {p.ratio} · {p.id}</span>
+          <li key={p.id} style={{ borderBottom: "1px solid var(--line)" }}>
+            <Link
+              href={`/p/${p.id}/story`}
+              style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "12px 0", gap: 16 }}
+            >
+              <span>{p.title}</span>
+              <span className="ff-faded" style={{ fontSize: 11 }}>{p.ratio} · {p.id}</span>
             </Link>
           </li>
         ))}

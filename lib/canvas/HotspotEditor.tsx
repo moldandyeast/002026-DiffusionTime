@@ -137,7 +137,12 @@ export function HotspotEditor({
           : "crosshair"
 
   return (
-    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", zIndex: 100, display: "grid", placeItems: "center" }}>
+    <div style={{
+      position: "fixed", inset: 0,
+      background: "rgba(10,10,11,0.92)",
+      backdropFilter: "blur(2px)",
+      zIndex: 100, display: "grid", placeItems: "center",
+    }}>
       <div style={{ position: "relative", maxWidth: "90%", maxHeight: "90%" }}>
         <div
           ref={ref}
@@ -188,15 +193,19 @@ export function HotspotEditor({
             </>
           )}
         </div>
-        <div style={{ display: "flex", gap: 8, marginTop: 8, justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ color: "#bbb", fontSize: 11, fontFamily: "Commit Mono, monospace" }}>
+        <div style={{ display: "flex", gap: 8, marginTop: 12, justifyContent: "space-between", alignItems: "center" }}>
+          <span className="ff-faded" style={{ fontSize: 11 }}>
             {hotspot ? "drag to move · drag corner to resize · drag empty area to redraw" : "drag to draw a hotspot rectangle"}
           </span>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={() => setHotspot(null)} disabled={!hotspot}>Clear</button>
-            <button onClick={onCancel}>Cancel</button>
-            <button disabled={!hotspot || hotspot.w < MIN_SIZE || hotspot.h < MIN_SIZE} onClick={() => hotspot && onConfirm(hotspot)}>
-              Confirm
+          <div style={{ display: "flex", gap: 6 }}>
+            <button className="ff-button" onClick={() => setHotspot(null)} disabled={!hotspot}>clear</button>
+            <button className="ff-button" onClick={onCancel}>cancel</button>
+            <button
+              className="ff-button ff-button-primary"
+              disabled={!hotspot || hotspot.w < MIN_SIZE || hotspot.h < MIN_SIZE}
+              onClick={() => hotspot && onConfirm(hotspot)}
+            >
+              confirm
             </button>
           </div>
         </div>

@@ -10,7 +10,7 @@ export default async function ProjectLayout({
 }) {
   const m = await getStorage().readManifest(params.id)
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100vh", background: "var(--bg)" }}>
       <WorkspaceNav id={params.id} title={m.title} ratio={m.ratio} />
       <div style={{ flex: 1, minHeight: 0 }}>{children}</div>
     </div>
