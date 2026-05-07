@@ -20,6 +20,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
   const [bp, setBp] = useState<Blueprint | null>(null)
   const [mb, setMb] = useState<Moodboard | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
+  const [selectedEdge, setSelectedEdge] = useState<string | null>(null)
   const [pendingConnection, setPendingConnection] = useState<RFConnection | null>(null)
   const [maskingScene, setMaskingScene] = useState<Scene | null>(null)
 
@@ -153,7 +154,10 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
-          onSelectionChange={(p) => setSelected(p.nodes[0]?.id ?? null)}
+          onSelectionChange={(p) => {
+            setSelected(p.nodes[0]?.id ?? null)
+            setSelectedEdge(p.edges[0]?.id ?? null)
+          }}
           onNodeDragStop={async (_, node) => {
             if (!bp) return
             await persistBlueprint({
@@ -176,7 +180,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
           />
         )}
       </div>
-      {selected && bp && (() => {
+      {selected && !selectedEdge && bp && (() => {
         const scene = bp.scenes.find((s) => s.id === selected)
         if (!scene) return null
         return (
@@ -223,6 +227,38 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
             }}
             onMaskEdit={() => setMaskingScene(scene)}
           />
+        )
+      })()}
+      {selectedEdge && bp && (() => {
+        const c = bp.connections.find((x) => x.id === selectedEdge)
+        if (!c) return null
+        const fromScene = bp.scenes.find((s) => s.id === c.fromSceneId)
+        const toScene = bp.scenes.find((s) => s.id === c.toSceneId)
+        return (
+          <aside style={{ width: 280, padding: 12, borderLeft: "1px solid #ddd", fontFamily: "Commit Mono, monospace", fontSize: 13, overflow: "auto" }}>
+            <h3 style={{ margin: "0 0 8px" }}>Connection</h3>
+            <div style={{ fontSize: 12, opacity: 0.7 }}>
+              {fromScene?.title ?? c.fromSceneId} &rarr; {toScene?.title ?? c.toSceneId}
+            </div>
+            <button
+              style={{ width: "100%", marginTop: 8 }}
+              onClick={async () => {
+                await fetch("/api/render/transition", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ projectId: params.id, connectionId: c.id }),
+                })
+                const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
+                setBp(fresh)
+              }}
+            >
+              Generate transition
+            </button>
+            {c.transitionPath && (
+              // eslint-disable-next-line jsx-a11y/media-has-caption
+              <video src={resolveAsset(c.transitionPath)} controls style={{ width: "100%", marginTop: 8 }} />
+            )}
+          </aside>
         )
       })()}
       {maskingScene?.stillPath && (
