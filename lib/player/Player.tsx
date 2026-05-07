@@ -94,6 +94,18 @@ export function Player({ blueprint, resolveAsset }: PlayerProps) {
               }}
             />
           ))}
+        {state.phase === "scene" && outgoing.length === 0 && (
+          <div style={{
+            position: "absolute", inset: 0, display: "grid", placeItems: "center",
+            color: "#fff", fontFamily: "Commit Mono, monospace", fontSize: 32,
+            background: "rgba(0,0,0,0.4)",
+          }}>
+            <div style={{ display: "grid", gap: 16, placeItems: "center" }}>
+              <div>fin</div>
+              <button onClick={() => dispatch({ kind: "restart" })} style={{ padding: "8px 16px", fontSize: 16 }}>↻ Restart</button>
+            </div>
+          </div>
+        )}
         <button onClick={() => dispatch({ kind: "restart" })} style={{ position: "absolute", top: 8, left: 8 }}>
           ↻ Restart
         </button>
