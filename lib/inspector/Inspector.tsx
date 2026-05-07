@@ -47,9 +47,11 @@ export function Inspector({
   return (
     <aside style={{
       width: 340,
+      flexShrink: 0,
       padding: 16,
       borderLeft: "1px solid var(--line)",
-      overflow: "auto",
+      overflowY: "auto",
+      overflowX: "hidden",
       background: "var(--surface-1)",
     }}>
       <Section label="scene">
@@ -221,23 +223,30 @@ export function Inspector({
       </Section>
 
       <Section label="loop">
-        <div style={{ display: "flex", gap: 6 }}>
-          <select
-            className="ff-select"
-            value={scene.loopModel}
-            onChange={(e) => onChange({ ...scene, loopModel: e.target.value as Scene["loopModel"] })}
-            style={{ flex: 1 }}
-            title="Video model for loop animation"
-          >
-            <option value="pixverse-4.5">pixverse 4.5</option>
-            <option value="kling-1.6-pro">kling 1.6 pro</option>
-            <option value="seedance-pro">seedance pro</option>
-            <option value="vidu-q1">vidu q1</option>
-          </select>
-          <button className="ff-button" onClick={onAnimate} disabled={!scene.stillPath || busy} style={{ flex: 1 }}>
-            animate
-          </button>
-        </div>
+        <select
+          className="ff-select"
+          value={scene.loopModel}
+          onChange={(e) => onChange({ ...scene, loopModel: e.target.value as Scene["loopModel"] })}
+          style={{ width: "100%" }}
+          title="Video model for loop animation"
+        >
+          <option value="pixverse-4.5">pixverse 4.5</option>
+          <option value="kling-1.6-pro">kling 1.6 pro</option>
+          <option value="seedance-pro">seedance pro</option>
+          <option value="vidu-q1">vidu q1</option>
+        </select>
+        <LoopPromptBox
+          value={scene.loopPrompt}
+          onCommit={(next) => onChange({ ...scene, loopPrompt: next })}
+        />
+        <button
+          className="ff-button"
+          onClick={onAnimate}
+          disabled={!scene.stillPath || busy}
+          style={{ width: "100%", marginTop: 6 }}
+        >
+          animate (loop)
+        </button>
       </Section>
 
       <hr className="ff-divider" />
@@ -248,22 +257,26 @@ export function Inspector({
         </summary>
         <ul style={{ listStyle: "none", padding: 0, margin: "8px 0", display: "grid", gap: 6 }}>
           {scene.history.map((rev) => (
-            <li key={rev.id} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <li key={rev.id} style={{ display: "flex", gap: 8, alignItems: "center", minWidth: 0 }}>
               <img
                 src={resolveAsset(rev.resultPath)}
                 alt=""
-                style={{ width: 56, height: 32, objectFit: "cover", border: "1px solid var(--line)", borderRadius: 2 }}
+                style={{ width: 48, height: 28, objectFit: "cover", border: "1px solid var(--line)", borderRadius: 2, flexShrink: 0 }}
               />
               <div style={{ fontSize: 11, flex: 1, minWidth: 0 }}>
                 <div className="ff-muted">{rev.kind}</div>
-                <div className="ff-faded" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {rev.prompt.slice(0, 40)}
+                <div
+                  className="ff-faded"
+                  title={rev.prompt}
+                  style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                >
+                  {rev.prompt}
                 </div>
               </div>
               <button
                 className="ff-button"
                 onClick={() => onChange({ ...scene, stillPath: rev.resultPath })}
-                style={{ padding: "2px 8px", fontSize: 11 }}
+                style={{ padding: "2px 8px", fontSize: 11, flexShrink: 0 }}
               >
                 use
               </button>
@@ -369,6 +382,25 @@ function SceneChips({ scene, scenes, resolveAsset, onToggle }: {
         )
       })}
     </div>
+  )
+}
+
+function LoopPromptBox({ value, onCommit }: { value: string; onCommit: (s: string) => void }) {
+  const [v, setV] = useState(value)
+  useEffect(() => { setV(value) }, [value])
+  return (
+    <textarea
+      className="ff-textarea"
+      value={v}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={() => { if (v !== value) onCommit(v) }}
+      onKeyDown={(e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") (e.target as HTMLTextAreaElement).blur()
+      }}
+      rows={2}
+      placeholder="motion: how this scene should loop (optional)"
+      style={{ width: "100%", marginTop: 6, resize: "vertical" }}
+    />
   )
 }
 

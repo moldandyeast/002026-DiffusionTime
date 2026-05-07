@@ -34,6 +34,9 @@ export type Scene = {
   loopPath: string | null
   // Which video model the "Animate (loop)" action uses for this scene.
   loopModel: TransitionModel
+  // Optional motion description sent to the i2v model when generating
+  // the loop. The system always appends a "seamless loop" hint.
+  loopPrompt: string
   history: SceneRevision[]
 }
 

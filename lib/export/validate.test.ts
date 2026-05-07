@@ -5,9 +5,9 @@ import type { Blueprint } from "@/lib/domain/types"
 const bp: Blueprint = {
   version: 1, id: "x", title: "x", ratio: "16:9", startSceneId: "a",
   scenes: [
-    { id: "a", title: "A", position: { x: 0, y: 0 }, prompt: "", modelChoice: "nano-banana", refIds: [], sceneRefIds: [], loopModel: "pixverse-4.5", stillPath: "assets/scenes/a/still.png", loopPath: null, history: [] },
-    { id: "b", title: "B", position: { x: 0, y: 0 }, prompt: "", modelChoice: "nano-banana", refIds: [], sceneRefIds: [], loopModel: "pixverse-4.5", stillPath: "assets/scenes/b/still.png", loopPath: null, history: [] },
-    { id: "c", title: "C orphan", position: { x: 0, y: 0 }, prompt: "", modelChoice: "nano-banana", refIds: [], sceneRefIds: [], loopModel: "pixverse-4.5", stillPath: null, loopPath: null, history: [] },
+    { id: "a", title: "A", position: { x: 0, y: 0 }, prompt: "", modelChoice: "nano-banana", refIds: [], sceneRefIds: [], loopModel: "pixverse-4.5", loopPrompt: "", stillPath: "assets/scenes/a/still.png", loopPath: null, history: [] },
+    { id: "b", title: "B", position: { x: 0, y: 0 }, prompt: "", modelChoice: "nano-banana", refIds: [], sceneRefIds: [], loopModel: "pixverse-4.5", loopPrompt: "", stillPath: "assets/scenes/b/still.png", loopPath: null, history: [] },
+    { id: "c", title: "C orphan", position: { x: 0, y: 0 }, prompt: "", modelChoice: "nano-banana", refIds: [], sceneRefIds: [], loopModel: "pixverse-4.5", loopPrompt: "", stillPath: null, loopPath: null, history: [] },
   ],
   connections: [
     { id: "ab", fromSceneId: "a", toSceneId: "b", hotspot: { x: 0, y: 0, w: 1, h: 1 }, transitionPath: null, motionPrompt: "", labelOffset: { x: 0, y: 0 } },

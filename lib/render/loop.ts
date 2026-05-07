@@ -1,48 +1,29 @@
-import { getFalClient } from "./fal-client"
 import type { TransitionModel } from "@/lib/domain/types"
+import { generateTransition } from "./transition"
 
-const LOOP_PROMPT_SUFFIX = "subtle continuous ambient motion, seamlessly loops"
+const SEAMLESS_HINT = "seamless ambient loop, the scene returns to the exact starting frame"
 
-// Endpoint paths for image-to-video on each model. Pixverse is the verified
-// default from v1; Kling/Seedance/Vidu paths reflect the canonical fal slugs
-// at time of writing — if a 502 surfaces, check the actual fal error response
-// (per the v1 retro: trust fal errors over AI-summarized docs).
-function endpointFor(model: TransitionModel): string {
-  switch (model) {
-    case "pixverse-4.5": return "fal-ai/pixverse/v4.5/image-to-video"
-    case "kling-1.6-pro": return "fal-ai/kling-video/v1.6/pro/image-to-video"
-    case "seedance-pro": return "fal-ai/bytedance/seedance/v1/pro/image-to-video"
-    case "vidu-q1": return "fal-ai/vidu/q1/image-to-video"
-  }
-}
-
-function buildInput(model: TransitionModel, imageUrl: string, prompt: string): Record<string, unknown> {
-  switch (model) {
-    case "pixverse-4.5":
-      return { image_url: imageUrl, prompt, duration: "5" }
-    case "kling-1.6-pro":
-      return { image_url: imageUrl, prompt, duration: "5", aspect_ratio: "16:9" }
-    case "seedance-pro":
-      return { image_url: imageUrl, prompt, duration: "5" }
-    case "vidu-q1":
-      return { image_url: imageUrl, prompt }
-  }
-}
-
+/**
+ * Generate a true seamless loop for a still by delegating to the transition
+ * pipeline with the same image on both sides. Every video model fal exposes
+ * (Pixverse 4.5, Kling 1.6 Pro, Seedance Pro, Vidu Q1) handles two-frame
+ * interpolation; passing identical first/last frames yields a clip that
+ * starts and ends on the exact same pixels — perfect for `<video loop>`.
+ *
+ * The user-supplied motion prompt is preserved; the seamless-hint is
+ * appended so the model knows the visible motion should resolve back to
+ * the starting position.
+ */
 export async function generateLoop(input: {
   imageUrl: string
   motionPrompt?: string
   model: TransitionModel
 }): Promise<{ buffer: Buffer; modelEcho: string }> {
-  const fal = getFalClient()
-  const prompt = [input.motionPrompt, LOOP_PROMPT_SUFFIX].filter(Boolean).join(", ")
-  const endpoint = endpointFor(input.model)
-  const result = await fal.subscribe(endpoint, {
-    input: buildInput(input.model, input.imageUrl, prompt),
-    logs: false,
+  const prompt = [input.motionPrompt?.trim(), SEAMLESS_HINT].filter(Boolean).join(". ")
+  return generateTransition({
+    fromUrl: input.imageUrl,
+    toUrl: input.imageUrl,
+    motionPrompt: prompt,
+    model: input.model,
   })
-  const url = (result.data as { video?: { url?: string } })?.video?.url
-  if (!url) throw new Error(`No video url in ${endpoint} response`)
-  const r = await fetch(url)
-  return { buffer: Buffer.from(await r.arrayBuffer()), modelEcho: endpoint }
 }

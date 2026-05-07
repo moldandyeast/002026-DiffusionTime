@@ -18,6 +18,8 @@ export async function POST(req: Request) {
   const scene = bp.scenes.find((s) => s.id === sceneId)
   if (!scene?.stillPath) return new NextResponse("scene missing still", { status: 400 })
   const model = modelOverride ?? scene.loopModel
+  // Fall back to the scene's stored loop prompt when no override is sent.
+  const promptForLoop = motionPrompt ?? (scene.loopPrompt || undefined)
 
   const fal = (await import("@/lib/render/fal-client")).getFalClient()
   const stillBytes = await storage.readAsset(projectId, scene.stillPath)
@@ -25,7 +27,7 @@ export async function POST(req: Request) {
   const stillUrl = await fal.storage.upload(stillFile)
 
   try {
-    const { buffer } = await generateLoop({ imageUrl: stillUrl, motionPrompt, model })
+    const { buffer } = await generateLoop({ imageUrl: stillUrl, motionPrompt: promptForLoop, model })
     const path = `assets/scenes/${sceneId}/loop.mp4`
     await storage.writeAsset(projectId, path, buffer)
     const updated = {

@@ -246,6 +246,7 @@ function StoryCanvasInner({ params }: { params: { id: string } }) {
       stillPath: null,
       loopPath: null,
       loopModel: "pixverse-4.5",
+      loopPrompt: "",
       history: [],
     }
     await persistBlueprint({
@@ -384,6 +385,7 @@ function StoryCanvasInner({ params }: { params: { id: string } }) {
                 stillPath: null,
                 loopPath: null,
                 loopModel: "pixverse-4.5",
+                loopPrompt: "",
                 history: [],
               }
               const newConn: Connection = {
