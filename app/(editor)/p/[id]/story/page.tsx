@@ -23,6 +23,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null)
   const [pendingConnection, setPendingConnection] = useState<RFConnection | null>(null)
   const [maskingScene, setMaskingScene] = useState<Scene | null>(null)
+  const [editingHotspotConnId, setEditingHotspotConnId] = useState<string | null>(null)
 
   useEffect(() => {
     fetch(`/api/projects/${params.id}/blueprint`).then((r) => r.json()).then(setBp)
@@ -210,6 +211,27 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
             onConfirm={confirmHotspot}
           />
         )}
+        {editingHotspotConnId && bp && (() => {
+          const conn = bp.connections.find((x) => x.id === editingHotspotConnId)
+          const fromScene = conn ? bp.scenes.find((s) => s.id === conn.fromSceneId) : null
+          if (!conn || !fromScene?.stillPath) return null
+          return (
+            <HotspotEditor
+              imageUrl={resolveAsset(fromScene.stillPath)}
+              initial={conn.hotspot}
+              onCancel={() => setEditingHotspotConnId(null)}
+              onConfirm={async (h) => {
+                await persistBlueprint({
+                  ...bp,
+                  connections: bp.connections.map((x) =>
+                    x.id === conn.id ? { ...x, hotspot: h } : x,
+                  ),
+                })
+                setEditingHotspotConnId(null)
+              }}
+            />
+          )
+        })()}
       </div>
       {selected && !selectedEdge && bp && (() => {
         const scene = bp.scenes.find((s) => s.id === selected)
@@ -276,6 +298,13 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
             </div>
             <button
               style={{ width: "100%", marginTop: 8 }}
+              onClick={() => setEditingHotspotConnId(c.id)}
+              disabled={!fromScene?.stillPath}
+            >
+              Edit hotspot
+            </button>
+            <button
+              style={{ width: "100%", marginTop: 8 }}
               onClick={async () => {
                 await fetch("/api/render/transition", {
                   method: "POST",
@@ -292,6 +321,20 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
               // eslint-disable-next-line jsx-a11y/media-has-caption
               <video src={resolveAsset(c.transitionPath)} controls style={{ width: "100%", marginTop: 8 }} />
             )}
+            <hr style={{ margin: "12px 0" }} />
+            <button
+              style={{ width: "100%", color: "#c00" }}
+              onClick={async () => {
+                if (!confirm("Delete this connection?")) return
+                await persistBlueprint({
+                  ...bp,
+                  connections: bp.connections.filter((x) => x.id !== c.id),
+                })
+                setSelectedEdge(null)
+              }}
+            >
+              Delete connection
+            </button>
           </aside>
         )
       })()}

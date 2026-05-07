@@ -9,13 +9,15 @@
       "id": "0CNYnWWh",
       "title": "Start",
       "position": {
-        "x": -251.78826876575727,
-        "y": 58.20636682615242
+        "x": -3.5401447179710885,
+        "y": -99.40907323006661
       },
       "prompt": "a sunset in the carribic",
       "modelChoice": "nano-banana",
       "refIds": [],
-      "sceneRefIds": [],
+      "sceneRefIds": [
+        "CwQ9ncpi"
+      ],
       "stillPath": "assets/scenes/0CNYnWWh/rev/y-a3Qme-.png",
       "loopPath": "assets/scenes/0CNYnWWh/loop.mp4",
       "history": [
@@ -32,8 +34,8 @@
       "id": "CwQ9ncpi",
       "title": "End",
       "position": {
-        "x": 19.380899521542716,
-        "y": -45.35014889125136
+        "x": -364.1191004784573,
+        "y": -37.35014889125136
       },
       "prompt": "the people jump into the water and start swimming towards the boat. \n",
       "modelChoice": "nano-banana",
@@ -85,17 +87,90 @@
       "id": "hfuDSnn4",
       "title": "Untitled",
       "position": {
-        "x": 113.76179904308555,
-        "y": 160.0089406801505
+        "x": -4.045335328593303,
+        "y": 96.51733889501142
       },
-      "prompt": "",
+      "prompt": "the mountain in the back is a vulcan that explodes\n",
       "modelChoice": "nano-banana",
       "refIds": [],
-      "sceneRefIds": [],
-      "stillPath": null,
+      "sceneRefIds": [
+        "CwQ9ncpi"
+      ],
+      "stillPath": "assets/scenes/hfuDSnn4/rev/19qLXpk2.png",
       "loopPath": null,
-      "history": []
+      "history": [
+        {
+          "id": "19qLXpk2",
+          "kind": "generate",
+          "prompt": "the mountain in the back is a vulcan that explodes\n",
+          "resultPath": "assets/scenes/hfuDSnn4/rev/19qLXpk2.png",
+          "createdAt": "2026-05-07T07:59:58.567Z"
+        }
+      ]
+    },
+    {
+      "id": "slzICLjD",
+      "title": "Untitled",
+      "position": {
+        "x": -305.6157489408679,
+        "y": 269.0134920309204
+      },
+      "prompt": "in the left bottom corner a shark appears with lasers",
+      "modelChoice": "nano-banana",
+      "refIds": [],
+      "sceneRefIds": [
+        "CwQ9ncpi"
+      ],
+      "stillPath": "assets/scenes/slzICLjD/rev/DQ8ov2MV.png",
+      "loopPath": null,
+      "history": [
+        {
+          "id": "DQ8ov2MV",
+          "kind": "generate",
+          "prompt": "in the left bottom corner a shark appears with lasers",
+          "resultPath": "assets/scenes/slzICLjD/rev/DQ8ov2MV.png",
+          "createdAt": "2026-05-07T08:00:50.787Z"
+        }
+      ]
     }
   ],
-  "connections": []
+  "connections": [
+    {
+      "id": "cH4wRHzX",
+      "fromSceneId": "CwQ9ncpi",
+      "toSceneId": "0CNYnWWh",
+      "hotspot": {
+        "x": 0.4375494094122024,
+        "y": 0.5419667561848959,
+        "w": 0.40985107421874994,
+        "h": 0.2877960205078125
+      },
+      "transitionPath": "assets/transitions/cH4wRHzX.mp4",
+      "transitionModel": "pixverse-4.5"
+    },
+    {
+      "id": "oiqVnl6x",
+      "fromSceneId": "CwQ9ncpi",
+      "toSceneId": "hfuDSnn4",
+      "hotspot": {
+        "x": 0.07423328218005952,
+        "y": 0.22764078776041666,
+        "w": 0.28386869884672616,
+        "h": 0.30610148111979174
+      },
+      "transitionPath": null
+    },
+    {
+      "id": "cPp3a8Gf",
+      "fromSceneId": "CwQ9ncpi",
+      "toSceneId": "slzICLjD",
+      "hotspot": {
+        "x": 0.02170526413690476,
+        "y": 0.5087992350260416,
+        "w": 0.2083740234375,
+        "h": 0.4529571533203125
+      },
+      "transitionPath": null
+    }
+  ]
 }
