@@ -55,8 +55,9 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
       source: c.fromSceneId,
       target: c.toSceneId,
       type: "connection",
+      data: { transitionPath: c.transitionPath, resolveAsset },
     }))
-  }, [bp])
+  }, [bp, resolveAsset])
 
   const [rfNodes, setRfNodes, onNodesChange] = useNodesState(nodes)
   const [rfEdges, setRfEdges, onEdgesChange] = useEdgesState(edges)

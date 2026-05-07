@@ -9,8 +9,8 @@
       "id": "0CNYnWWh",
       "title": "Start",
       "position": {
-        "x": -3.5401447179710885,
-        "y": -99.40907323006661
+        "x": 102.56232764741596,
+        "y": -217.36164140619243
       },
       "prompt": "a sunset in the carribic",
       "modelChoice": "nano-banana",
@@ -87,8 +87,8 @@
       "id": "hfuDSnn4",
       "title": "Untitled",
       "position": {
-        "x": -4.045335328593303,
-        "y": 96.51733889501142
+        "x": 112.30676396173169,
+        "y": 91.29641136275325
       },
       "prompt": "the mountain in the back is a vulcan that explodes\n",
       "modelChoice": "nano-banana",
@@ -158,7 +158,8 @@
         "w": 0.28386869884672616,
         "h": 0.30610148111979174
       },
-      "transitionPath": null
+      "transitionPath": "assets/transitions/oiqVnl6x.mp4",
+      "transitionModel": "pixverse-4.5"
     },
     {
       "id": "cPp3a8Gf",
@@ -170,7 +171,8 @@
         "w": 0.2083740234375,
         "h": 0.4529571533203125
       },
-      "transitionPath": null
+      "transitionPath": "assets/transitions/cPp3a8Gf.mp4",
+      "transitionModel": "pixverse-4.5"
     }
   ]
 }
