@@ -31,6 +31,8 @@ export const SceneSchema = z.object({
   prompt: z.string(),
   modelChoice: ModelChoiceSchema,
   refIds: z.array(z.string()),
+  // Default keeps blueprints written before this field existed loadable.
+  sceneRefIds: z.array(z.string()).default([]),
   stillPath: z.string().nullable(),
   loopPath: z.string().nullable(),
   history: z.array(SceneRevisionSchema),

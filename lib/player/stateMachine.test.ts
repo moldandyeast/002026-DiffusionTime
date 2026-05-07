@@ -9,8 +9,8 @@ const bp: Blueprint = {
   ratio: "16:9",
   startSceneId: "a",
   scenes: [
-    { id: "a", title: "A", position: { x: 0, y: 0 }, prompt: "", modelChoice: "nano-banana", refIds: [], stillPath: null, loopPath: null, history: [] },
-    { id: "b", title: "B", position: { x: 0, y: 0 }, prompt: "", modelChoice: "nano-banana", refIds: [], stillPath: null, loopPath: null, history: [] },
+    { id: "a", title: "A", position: { x: 0, y: 0 }, prompt: "", modelChoice: "nano-banana", refIds: [], sceneRefIds: [], stillPath: null, loopPath: null, history: [] },
+    { id: "b", title: "B", position: { x: 0, y: 0 }, prompt: "", modelChoice: "nano-banana", refIds: [], sceneRefIds: [], stillPath: null, loopPath: null, history: [] },
   ],
   connections: [
     { id: "c1", fromSceneId: "a", toSceneId: "b", hotspot: { x: 0, y: 0, w: 1, h: 1 }, transitionPath: null },

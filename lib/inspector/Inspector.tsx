@@ -14,6 +14,7 @@ export function Inspector({
   onDelete,
   busy,
   availableRefs,
+  availableScenes,
 }: {
   scene: Scene
   resolveAsset: (path: string) => string
@@ -26,6 +27,7 @@ export function Inspector({
   onDelete: () => void
   busy: boolean
   availableRefs: { id: string; path: string }[]
+  availableScenes: { id: string; title: string; stillPath: string | null }[]
 }) {
   // Local buffers so typing doesn't trigger blueprint writes (and re-renders)
   // on every keystroke. Persist on blur or Cmd/Ctrl+Enter.
@@ -72,6 +74,7 @@ export function Inspector({
         <option value="flux-ultra">flux-ultra</option>
       </select>
 
+      <div style={{ fontSize: 11, opacity: 0.7, marginTop: 10 }}>moodboard refs</div>
       <RefChips
         scene={scene}
         resolveAsset={resolveAsset}
@@ -82,6 +85,21 @@ export function Inspector({
             refIds: scene.refIds.includes(refId)
               ? scene.refIds.filter((r) => r !== refId)
               : [...scene.refIds, refId],
+          })
+        }
+      />
+
+      <div style={{ fontSize: 11, opacity: 0.7, marginTop: 10 }}>scene refs</div>
+      <SceneChips
+        scene={scene}
+        resolveAsset={resolveAsset}
+        scenes={availableScenes}
+        onToggle={(sceneId) =>
+          onChange({
+            ...scene,
+            sceneRefIds: scene.sceneRefIds.includes(sceneId)
+              ? scene.sceneRefIds.filter((s) => s !== sceneId)
+              : [...scene.sceneRefIds, sceneId],
           })
         }
       />
@@ -155,6 +173,34 @@ function RefChips({ scene, refImages, resolveAsset, onToggle }: {
             style={{ padding: 0, border: on ? "2px solid #0070f3" : "1px solid #ddd" }}
           >
             <img src={resolveAsset(r.path)} alt="" style={{ width: 48, height: 48, objectFit: "cover", display: "block" }} />
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function SceneChips({ scene, scenes, resolveAsset, onToggle }: {
+  scene: Scene
+  scenes: { id: string; title: string; stillPath: string | null }[]
+  resolveAsset: (p: string) => string
+  onToggle: (sceneId: string) => void
+}) {
+  if (scenes.length === 0) return <div style={{ fontSize: 11, opacity: 0.5, marginTop: 4 }}>No other scenes yet</div>
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 4 }}>
+      {scenes.map((s) => {
+        const on = scene.sceneRefIds.includes(s.id)
+        return (
+          <button
+            key={s.id}
+            onClick={() => onToggle(s.id)}
+            title={s.title}
+            style={{ padding: 0, border: on ? "2px solid #0070f3" : "1px solid #ddd", display: "block" }}
+          >
+            {s.stillPath
+              ? <img src={resolveAsset(s.stillPath)} alt="" style={{ width: 48, height: 48, objectFit: "cover", display: "block" }} />
+              : <div style={{ width: 48, height: 48, display: "grid", placeItems: "center", fontSize: 9, color: "#888", background: "#f7f7f7" }}>{s.title.slice(0, 3) || "—"}</div>}
           </button>
         )
       })}

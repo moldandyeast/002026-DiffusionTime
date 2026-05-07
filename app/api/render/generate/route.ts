@@ -30,12 +30,24 @@ export async function POST(req: Request) {
   // path and uploads ref bytes to fal storage on demand.
   const fal = (await import("@/lib/render/fal-client")).getFalClient()
   const refUrls: string[] = []
+  // Moodboard refs.
   for (const refId of scene.refIds) {
     const img = mb.images.find((i) => i.id === refId)
     if (!img) continue
     const bytes = await storage.readAsset(projectId, img.path)
     const file = new File([new Uint8Array(bytes)], img.path.split("/").pop() ?? "ref.png", {
       type: img.path.endsWith(".png") ? "image/png" : "image/jpeg",
+    })
+    const uploaded = await fal.storage.upload(file)
+    refUrls.push(uploaded)
+  }
+  // Scene refs — upload the current still of each referenced scene.
+  for (const refSceneId of scene.sceneRefIds) {
+    const refScene = bp.scenes.find((s) => s.id === refSceneId)
+    if (!refScene?.stillPath) continue
+    const bytes = await storage.readAsset(projectId, refScene.stillPath)
+    const file = new File([new Uint8Array(bytes)], refScene.stillPath.split("/").pop() ?? "scene-ref.png", {
+      type: "image/png",
     })
     const uploaded = await fal.storage.upload(file)
     refUrls.push(uploaded)

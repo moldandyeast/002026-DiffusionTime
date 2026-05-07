@@ -25,7 +25,11 @@ export type Scene = {
   position: Position
   prompt: string
   modelChoice: ModelChoice
+  // Moodboard image ids attached as refs at generate time.
   refIds: string[]
+  // Other scene ids whose current stills attach as refs at generate time —
+  // lets a scene visually inherit from another (character/location consistency).
+  sceneRefIds: string[]
   stillPath: string | null
   loopPath: string | null
   history: SceneRevision[]

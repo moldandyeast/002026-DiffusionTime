@@ -106,7 +106,20 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
       hotspot: h,
       transitionPath: null,
     }
-    await persistBlueprint({ ...bp, connections: [...bp.connections, newConn] })
+    // Auto-attach the source scene as a visual ref on the target — connecting
+    // A → B usually means B should visually echo A. Deduped; the user can
+    // detach via the inspector's scene-ref chips if they don't want it.
+    const targetId = pendingConnection.target
+    const sourceId = pendingConnection.source
+    await persistBlueprint({
+      ...bp,
+      connections: [...bp.connections, newConn],
+      scenes: bp.scenes.map((s) =>
+        s.id !== targetId
+          ? s
+          : { ...s, sceneRefIds: s.sceneRefIds.includes(sourceId) ? s.sceneRefIds : [...s.sceneRefIds, sourceId] },
+      ),
+    })
     setPendingConnection(null)
   }
 
@@ -119,6 +132,7 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
       prompt: "",
       modelChoice: "nano-banana",
       refIds: [],
+      sceneRefIds: [],
       stillPath: null,
       loopPath: null,
       history: [],
@@ -206,6 +220,9 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
             resolveAsset={resolveAsset}
             busy={false}
             availableRefs={(mb?.images ?? []).map((i) => ({ id: i.id, path: i.path }))}
+            availableScenes={bp.scenes
+              .filter((s) => s.id !== scene.id)
+              .map((s) => ({ id: s.id, title: s.title, stillPath: s.stillPath }))}
             onChange={async (next) => {
               await persistBlueprint({
                 ...bp,

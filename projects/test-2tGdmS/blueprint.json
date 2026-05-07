@@ -15,8 +15,9 @@
       "prompt": "a sunset in the carribic",
       "modelChoice": "nano-banana",
       "refIds": [],
+      "sceneRefIds": [],
       "stillPath": "assets/scenes/0CNYnWWh/rev/y-a3Qme-.png",
-      "loopPath": null,
+      "loopPath": "assets/scenes/0CNYnWWh/loop.mp4",
       "history": [
         {
           "id": "y-a3Qme-",
@@ -37,6 +38,7 @@
       "prompt": "",
       "modelChoice": "nano-banana",
       "refIds": [],
+      "sceneRefIds": [],
       "stillPath": null,
       "loopPath": null,
       "history": []
@@ -51,6 +53,7 @@
       "prompt": "",
       "modelChoice": "nano-banana",
       "refIds": [],
+      "sceneRefIds": [],
       "stillPath": null,
       "loopPath": null,
       "history": []
