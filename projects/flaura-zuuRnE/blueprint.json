@@ -91,8 +91,8 @@
       "id": "AYgl0I1-",
       "title": "Untitled",
       "position": {
-        "x": 105.21023555305601,
-        "y": -372.3573708352683
+        "x": 182.32717932450967,
+        "y": -395.35716108289483
       },
       "prompt": "everyone has wings now",
       "modelChoice": "nano-banana",
@@ -156,6 +156,20 @@
       "transitionPath": "assets/transitions/yQpggeOF.mp4",
       "transitionModel": "seedance-pro",
       "motionPrompt": "hyperspace into the head, through binaural brain. "
+    },
+    {
+      "id": "UloCr5K0",
+      "fromSceneId": "Mv_L2Gpg",
+      "toSceneId": "AYgl0I1-",
+      "hotspot": {
+        "x": 0.33107924425717006,
+        "y": 0.1140167642362959,
+        "w": 0.2670440202722383,
+        "h": 0.23657530601383714
+      },
+      "transitionPath": "assets/transitions/UloCr5K0.mp4",
+      "transitionModel": "seedance-pro",
+      "motionPrompt": "ultra fast flight through the universe and we land here. "
     }
   ]
 }

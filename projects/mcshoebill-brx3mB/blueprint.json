@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "mcshoebill-brx3mB",
+  "title": "mcshoebill",
+  "ratio": "16:9",
+  "startSceneId": "Q51E8cUO",
+  "scenes": [
+    {
+      "id": "Q51E8cUO",
+      "title": "Untitled",
+      "position": {
+        "x": 100,
+        "y": 100
+      },
+      "prompt": "generate this as a character in a void. ",
+      "modelChoice": "flux-2-pro-edit",
+      "refIds": [
+        "eMxwduDN"
+      ],
+      "sceneRefIds": [],
+      "stillPath": null,
+      "loopPath": null,
+      "loopModel": "pixverse-4.5",
+      "history": []
+    }
+  ],
+  "connections": []
+}

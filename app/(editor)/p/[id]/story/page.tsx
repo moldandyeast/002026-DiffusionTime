@@ -1,10 +1,11 @@
 "use client"
 import "@xyflow/react/dist/style.css"
 import {
-  ReactFlow, Background, Controls, useNodesState, useEdgesState,
+  ReactFlow, ReactFlowProvider, Background, Controls,
+  useNodesState, useEdgesState, useReactFlow,
   type Connection as RFConnection, type Node, type Edge,
 } from "@xyflow/react"
-import { useEffect, useMemo, useState, useCallback } from "react"
+import { useEffect, useMemo, useState, useCallback, useRef } from "react"
 import { nanoid } from "nanoid"
 import type { Blueprint, Connection, Moodboard, Scene } from "@/lib/domain/types"
 import { SceneNode } from "@/lib/canvas/SceneNode"
@@ -17,6 +18,14 @@ const nodeTypes = { scene: SceneNode }
 const edgeTypes = { connection: ConnectionEdge }
 
 export default function StoryCanvas({ params }: { params: { id: string } }) {
+  return (
+    <ReactFlowProvider>
+      <StoryCanvasInner params={params} />
+    </ReactFlowProvider>
+  )
+}
+
+function StoryCanvasInner({ params }: { params: { id: string } }) {
   const [bp, setBp] = useState<Blueprint | null>(null)
   const [mb, setMb] = useState<Moodboard | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
@@ -24,9 +33,23 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
   const [pendingConnection, setPendingConnection] = useState<RFConnection | null>(null)
   const [maskingScene, setMaskingScene] = useState<Scene | null>(null)
   const [editingHotspotConnId, setEditingHotspotConnId] = useState<string | null>(null)
+  // Organic-mode: drop a connection on empty space → spawn a new scene there
+  // by typing what happens next.
+  const [organicNew, setOrganicNew] = useState<{
+    sourceId: string
+    flowPosition: { x: number; y: number }
+    screenPosition: { x: number; y: number }
+  } | null>(null)
   // Per-id busy markers. Key is sceneId or connectionId; value is the human
   // label shown on the corresponding node/edge while the call is in flight.
   const [busyById, setBusyById] = useState<Record<string, string>>({})
+
+  // Tracks the source node of an in-flight connect drag so we can detect
+  // "released on empty space" inside onConnectEnd. onConnect fires first
+  // when a target was hit; we clear the ref there. If onConnectEnd runs
+  // with the ref still set, the drag landed on nothing.
+  const dragSourceRef = useRef<string | null>(null)
+  const { screenToFlowPosition } = useReactFlow()
 
   const setBusy = useCallback((id: string, label: string) => {
     setBusyById((b) => ({ ...b, [id]: label }))
@@ -103,7 +126,13 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
     })
   }
 
+  const onConnectStart = useCallback((_: unknown, params: { nodeId: string | null }) => {
+    dragSourceRef.current = params.nodeId
+  }, [])
+
   const onConnect = useCallback((conn: RFConnection) => {
+    // Drag landed on a target handle — disable organic mode for this drag.
+    dragSourceRef.current = null
     if (!bp || !conn.source || !conn.target) return
     const fromScene = bp.scenes.find((s) => s.id === conn.source)
     if (!fromScene?.stillPath) {
@@ -112,6 +141,27 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
     }
     setPendingConnection(conn)
   }, [bp])
+
+  const onConnectEnd = useCallback((event: MouseEvent | TouchEvent) => {
+    const sourceId = dragSourceRef.current
+    dragSourceRef.current = null
+    if (!sourceId || !bp) return
+    const fromScene = bp.scenes.find((s) => s.id === sourceId)
+    if (!fromScene) return
+    // Pull screen coords whether mouse or touch.
+    const point = "clientX" in event
+      ? { x: event.clientX, y: event.clientY }
+      : event.changedTouches?.[0]
+        ? { x: event.changedTouches[0].clientX, y: event.changedTouches[0].clientY }
+        : null
+    if (!point) return
+    const flowPos = screenToFlowPosition(point)
+    setOrganicNew({
+      sourceId,
+      flowPosition: { x: flowPos.x, y: flowPos.y },
+      screenPosition: point,
+    })
+  }, [bp, screenToFlowPosition])
 
   async function confirmHotspot(h: { x: number; y: number; w: number; h: number }) {
     if (!bp || !pendingConnection?.source || !pendingConnection?.target) return
@@ -240,7 +290,9 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
           edgeTypes={edgeTypes}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
+          onConnectStart={onConnectStart}
           onConnect={onConnect}
+          onConnectEnd={onConnectEnd}
           onSelectionChange={(p) => {
             setSelected(p.nodes[0]?.id ?? null)
             setSelectedEdge(p.edges[0]?.id ?? null)
@@ -264,6 +316,80 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
             imageUrl={resolveAsset(pendingFromScene.stillPath)}
             onCancel={() => setPendingConnection(null)}
             onConfirm={confirmHotspot}
+          />
+        )}
+        {organicNew && bp && (
+          <OrganicPrompt
+            screenX={organicNew.screenPosition.x}
+            screenY={organicNew.screenPosition.y}
+            onCancel={() => setOrganicNew(null)}
+            onSubmit={async (prompt) => {
+              const sourceScene = bp.scenes.find((s) => s.id === organicNew.sourceId)
+              if (!sourceScene) { setOrganicNew(null); return }
+              const newSceneId = nanoid(8)
+              const newConnId = nanoid(8)
+              const newScene: Scene = {
+                id: newSceneId,
+                title: prompt.split(/\s+/).slice(0, 4).join(" ") || "untitled",
+                position: organicNew.flowPosition,
+                prompt,
+                // Default to flux-2-pro-edit when the source has a still — the
+                // organic flow benefits most from strong reference fidelity.
+                modelChoice: sourceScene.stillPath ? "flux-2-pro-edit" : "nano-banana",
+                refIds: [],
+                sceneRefIds: sourceScene.stillPath ? [sourceScene.id] : [],
+                stillPath: null,
+                loopPath: null,
+                loopModel: "pixverse-4.5",
+                history: [],
+              }
+              const newConn: Connection = {
+                id: newConnId,
+                fromSceneId: sourceScene.id,
+                toSceneId: newSceneId,
+                // Default centered hotspot — author can refine via "edit hotspot".
+                hotspot: { x: 0.35, y: 0.35, w: 0.3, h: 0.3 },
+                transitionPath: null,
+                motionPrompt: "",
+              }
+              const next = {
+                ...bp,
+                scenes: [...bp.scenes, newScene],
+                connections: [...bp.connections, newConn],
+                startSceneId: bp.startSceneId || newSceneId,
+              }
+              await persistBlueprint(next)
+              setOrganicNew(null)
+              // Auto-generate the new scene if the source has a still (so the
+              // ref chain works). Otherwise leave it for the user to generate.
+              if (sourceScene.stillPath) {
+                setBusy(newSceneId, `generating · ${newScene.modelChoice}`)
+                try {
+                  const res = await fetch("/api/render/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      projectId: params.id,
+                      sceneId: newSceneId,
+                      prompt,
+                      model: newScene.modelChoice,
+                    }),
+                  })
+                  if (!res.ok) {
+                    const body = await res.json().catch(() => ({}))
+                    setBusy(newSceneId, `error: ${body.error?.toString().slice(0, 60) ?? "unknown"}`)
+                    setTimeout(() => clearBusy(newSceneId), 4000)
+                    return
+                  }
+                  const fresh = await (await fetch(`/api/projects/${params.id}/blueprint`)).json()
+                  setBp(fresh)
+                  clearBusy(newSceneId)
+                } catch {
+                  setBusy(newSceneId, "error: network")
+                  setTimeout(() => clearBusy(newSceneId), 4000)
+                }
+              }
+            }}
           />
         )}
         {editingHotspotConnId && bp && (() => {
@@ -517,6 +643,92 @@ export default function StoryCanvas({ params }: { params: { id: string } }) {
           }}
         />
       )}
+    </div>
+  )
+}
+
+function OrganicPrompt({
+  screenX,
+  screenY,
+  onCancel,
+  onSubmit,
+}: {
+  screenX: number
+  screenY: number
+  onCancel: () => void
+  onSubmit: (prompt: string) => void
+}) {
+  const [value, setValue] = useState("")
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [])
+
+  // Click-outside cancels.
+  useEffect(() => {
+    function onDocPointerDown(e: PointerEvent) {
+      const el = inputRef.current?.closest('[data-organic-prompt="true"]')
+      if (el && !el.contains(e.target as globalThis.Node)) onCancel()
+    }
+    document.addEventListener("pointerdown", onDocPointerDown)
+    return () => document.removeEventListener("pointerdown", onDocPointerDown)
+  }, [onCancel])
+
+  return (
+    <div
+      data-organic-prompt="true"
+      style={{
+        position: "fixed",
+        left: screenX,
+        top: screenY,
+        transform: "translate(-50%, 12px)",
+        zIndex: 50,
+        width: 320,
+        background: "var(--surface-2)",
+        border: "1px solid var(--accent-blue)",
+        borderRadius: 6,
+        boxShadow: "0 12px 32px rgba(0,0,0,0.55)",
+        padding: 10,
+      }}
+    >
+      <div style={{
+        fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase",
+        color: "var(--text-faded)", marginBottom: 6,
+      }}>
+        what happens next?
+      </div>
+      <textarea
+        ref={inputRef}
+        className="ff-textarea"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        rows={3}
+        placeholder="describe the next scene"
+        style={{ width: "100%", resize: "vertical" }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault()
+            if (value.trim()) onSubmit(value.trim())
+          } else if (e.key === "Escape") {
+            e.preventDefault()
+            onCancel()
+          }
+        }}
+      />
+      <div style={{ display: "flex", gap: 6, marginTop: 8, justifyContent: "flex-end" }}>
+        <button className="ff-button" onClick={onCancel}>cancel</button>
+        <button
+          className="ff-button ff-button-primary"
+          onClick={() => { if (value.trim()) onSubmit(value.trim()) }}
+          disabled={!value.trim()}
+        >
+          create
+        </button>
+      </div>
+      <div className="ff-faded" style={{ fontSize: 10, marginTop: 6 }}>
+        ↵ create · esc cancel
+      </div>
     </div>
   )
 }
